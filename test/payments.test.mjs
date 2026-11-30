@@ -17,12 +17,18 @@ test("guard refuses non-allowlisted hosts before any I/O", async () => {
   );
 });
 
-test("allowlisted host passes the guard (then fails on network, not policy)", async () => {
+test("allowlisted host passes the guard (policy check does not fire)", async () => {
   const f = makePayingFetch({ privateKey: TEST_KEY });
-  // gateway.usebuy.ai is allowlisted; sandbox has no route, so we expect a
-  // network-level failure — NOT the policy error.
-  await assert.rejects(
-    () => f("https://gateway.usebuy.ai/v1/catalog", { method: "GET" }),
-    (err) => !/non-allowlisted host/.test(err.message),
-  );
+  // The guard must NOT reject allowlisted hosts. The wrapped fetch may then
+  // succeed or fail for network/x402 reasons — either is fine; we only assert
+  // the policy error never appears. (Real network I/O is not asserted so CI
+  // and offline sandboxes both pass.)
+  try {
+    await f("https://gateway.usebuy.ai/v1/catalog", { method: "GET" });
+  } catch (err) {
+    assert.ok(
+      !/non-allowlisted host/.test(err.message),
+      `policy guard must not fire for allowlisted host, got: ${err.message}`,
+    );
+  }
 });
