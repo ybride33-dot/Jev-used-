@@ -1,0 +1,63 @@
+name: errand
+
+# Phone-friendly: trigger from GitHub → Actions → errand → Run workflow.
+# All mainnet access happens here (the Arena sandbox cannot reach Celo).
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Errand for the agent (e.g. Search X for posts about celo agents)"
+        required: true
+        default: "Search X for posts about celo agents"
+      register:
+        description: "Also run ERC-8004 registration first (one-shot)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (offline)
+        run: npm test
+
+      - name: Register ERC-8004 identity (optional, one-shot)
+        if: inputs.register
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+          ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
+        run: node scripts/register-agent.mjs
+
+      - name: Run errand
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          AGENTVAULT_API_KEY: ${{ secrets.AGENTVAULT_API_KEY }}
+          VAULT_SITE_URL: ${{ secrets.VAULT_SITE_URL }}
+          ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
+          LEDGER_PATH: receipts/ledger.jsonl
+        run: node scripts/run-errand.mjs "${{ inputs.task }}"
+
+      - name: Upload receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: receipts-${{ github.run_number }}
+          path: |
+            receipts/
+            agent-id.json
+          if-no-files-found: ignore
