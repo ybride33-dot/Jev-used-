@@ -9,10 +9,8 @@ export const IDENTITY_REGISTRY = "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";
 export const USDC = "0xcebA9300f2b948710d2653dD7B07f33A8B32118C";
 
 /**
- * Spending rules the agent cannot break.
- * - maxPerPaymentUsd: enforced by x402 spendControls BEFORE any signature.
- * - dailyCapUsd: enforced by our ledger on top of x402's own caps.
- * - allowedHosts: fetch allowlist; the paying fetch refuses anything else.
+ * Intended spending limits, not currently security guarantees. Paid requests
+ * are disabled pending durable accounting, concurrency control and validation.
  */
 export const SPEND = {
   maxPerPaymentUsd: Number(process.env.MAX_PER_PAYMENT_USD ?? 0.05),

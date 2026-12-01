@@ -41,20 +41,13 @@ test("errand with mock vault records a zero-usd sign_in receipt", async () => {
   assert.ok(result.notes.some((n) => n.includes("no Agent Vault connection")));
 });
 
-test("daily cap refusal stops further spend attempts", async () => {
+test("agent refuses paid execution with a key even when the ledger is empty", async () => {
   const p = ledger();
-  // Pre-fill ledger with today's spend at the cap; give a key so we reach the cap check.
-  const { appendReceipt } = await import("../src/ledger.mjs");
-  appendReceipt(p, { ts: new Date().toISOString(), action: "search_x", usd: 0.1 });
-  const result = await runErrand({
-    task: "Search X for celo",
-    ledgerPath: p,
-    privateKey: "0x" + "11".repeat(32),
-    maxSteps: 6,
-  });
-  assert.ok(result.notes.some((n) => n.includes("daily cap")), `notes: ${result.notes.join(" | ")}`);
-  // No additional receipts
-  assert.equal(readReceipts(p).length, 1);
+  await assert.rejects(
+    () => runErrand({ task: "Search X for celo", ledgerPath: p, privateKey: "0x" + "11".repeat(32) }),
+    /Paid requests are disabled/,
+  );
+  assert.equal(readReceipts(p).length, 0);
 });
 
 test("empty task throws", async () => {

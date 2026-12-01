@@ -35,21 +35,14 @@ jobs:
       - name: Unit tests (offline)
         run: npm test
 
-      - name: Refuse known-exposed wallet
-        env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
-        run: node scripts/check-wallet-safety.mjs
-
-      - name: Register ERC-8004 identity (optional, one-shot)
+      - name: Block registration until safety review is complete
         if: inputs.register
-        env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
-          ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
-        run: node scripts/register-agent.mjs
+        run: |
+          echo "Registration is disabled; agent #10197 already exists."
+          exit 1
 
       - name: Run errand
         env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           AGENTVAULT_API_KEY: ${{ secrets.AGENTVAULT_API_KEY }}
           VAULT_SITE_URL: ${{ secrets.VAULT_SITE_URL }}

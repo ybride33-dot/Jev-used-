@@ -1,23 +1,19 @@
 # Jev-used — an errand agent for Celo mainnet
 
-**Celo "Agents Open for Business" hackathon submission** (Agent Vault track + x402 payments + ERC-8004 identity).
+**Celo "Agents Open for Business" hackathon prototype** (Agent Vault + x402 payments + ERC-8004 identity).
+
+> **Safety hold:** Paid requests and workflow-based registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
 
 Jev decides, the agent acts:
 
 1. **Jev** (TypeSafe System One) picks the next action for a real task — sign in, run a paid search, report, or stop.
-2. **Agent Vault** signs into a website using saved credentials. The agent only ever handles vault tokens (`av_login_*`), never raw passwords.
-3. **x402 on Celo mainnet** pays per request in stablecoins for data it needs (e.g. X post search via the `buy` gateway), inside hard spending caps.
-4. **ERC-8004** gives the agent an on-chain identity with an **ERC-8021 attribution tag** on every counted transaction.
+2. **Agent Vault** integration is intended to sign into a website using saved credentials; an end-to-end run has not been verified.
+3. **x402 on Celo mainnet** is planned for paid data requests; payment execution is currently disabled.
+4. **ERC-8004** provides an on-chain identity. Registration transaction includes an ERC-8021 attribution tag.
 
-## Spending rules the agent cannot break
+## Payment security status
 
-| Layer | Rule | Enforced by |
-| --- | --- | --- |
-| Host allowlist | Only `gateway.usebuy.ai` may be fetched with payment | `src/payments.mjs` guard (before any I/O) |
-| Per-payment cap | ≤ $0.05 per 402 payment | `@x402/fetch` `spendControls` (before any signature) |
-| Daily cap | ≤ $0.10 per UTC day | append-only ledger (`src/ledger.mjs`) |
-
-Three independent layers: even a buggy prompt or a hostile 402 response cannot spend past these limits.
+There is **no enforced daily cap across GitHub Actions runs**. The old ledger is local to each ephemeral runner, checks a fixed estimate rather than the actual authorization, and can miss failed/uncertain payments or concurrent runs. Host allowlisting and per-payment limits also require end-to-end verification. Paid requests fail closed until durable, atomic, tested accounting and settlement reconciliation are implemented. Do not use the agent with a funded key.
 
 ## Layout
 
@@ -25,7 +21,7 @@ Three independent layers: even a buggy prompt or a hostile 402 response cannot s
 src/
   config.mjs      chain, registry address, spend caps, attribution codes
   decisions.mjs   Jev choice questions + deterministic fallback plan
-  payments.mjs    x402 paying fetch with allowlist + spendControls
+  payments.mjs    paid requests disabled pending safety work
   identity.mjs    ERC-8004 registration file + register() calldata with suffix
   vault.mjs       Agent Vault local MCP client (sign-in flow)
   ledger.mjs      append-only receipts, daily cap
@@ -33,10 +29,10 @@ src/
 scripts/
   register-agent.mjs   one-shot mainnet ERC-8004 registration
   run-errand.mjs       run one task end-to-end
-test/                  offline unit tests (27)
+test/                  offline unit tests
 .github/workflows/
   ci.yml          tests on every push
-  errand.yml      workflow_dispatch: register + run on real mainnet
+  errand.yml      workflow_dispatch: unkeyed, non-paying dry run
 ```
 
 ## Run (any machine with Node 22)
@@ -44,18 +40,16 @@ test/                  offline unit tests (27)
 ```bash
 npm ci
 npm test                          # offline, no keys needed
-cp .env.example .env              # fill in keys
-node scripts/register-agent.mjs   # one-shot ERC-8004 registration
-node scripts/run-errand.mjs "Search X for posts about celo agents"
+node scripts/run-errand.mjs "Search X for posts about celo agents" # dry run: search skipped
 ```
 
-**From a phone:** use GitHub → **Actions → errand → Run workflow**. Everything mainnet-facing runs in GitHub Actions with repository secrets.
+**From a phone:** use GitHub → **Actions → errand → Run workflow**. The current branch runs without the wallet secret; it cannot make paid searches. The default branch must be updated separately before relying on these protections.
 
 ## Evidence
 
-- Agent registration tx + agentId: `agent-id.json` (uploaded as a workflow artifact after registration)
-- Per-action receipts: `receipts/ledger.jsonl` (workflow artifact each run)
-- Celoscan links are recorded in each receipt's `tx` field
+- Existing agent identity: [Celo agent #10197 registration](https://celoscan.io/tx/0x67826a2d461e24ff708bc408d8544e81e279f04a6aeef70dfc591002a0b360a9).
+- [Identity transfer to replacement wallet](https://celoscan.io/tx/0xbc737da4034308529c81e723e288790ec56e84d08c7121d98fb9a16e60a271d4).
+- No successful paid errand has been verified.
 
 ## Setup
 

@@ -1,6 +1,6 @@
 /**
  * Errand runner: Jev decides -> Agent acts (sign-in / paid search) -> ledger records.
- * Every path enforces the spend rules; nothing can bypass the ledger check.
+ * Paid requests are disabled until durable spending controls are implemented.
  */
 import { SPEND } from "./config.mjs";
 import { appendReceipt, readReceipts, withinDailyCap } from "./ledger.mjs";

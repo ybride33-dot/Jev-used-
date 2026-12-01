@@ -2,10 +2,12 @@
 
 전체 과정이 브라우저만으로 가능합니다. 터미널은 필요 없어요.
 
+> **안전 점검 중:** 새 지갑 개인키를 GitHub에 넣지 마세요. 자동 결제와 워크플로 등록은 이 브랜치에서 차단되어 있습니다. 기본 브랜치에는 이 차단이 아직 적용되지 않았습니다. 기존 에이전트 ID는 10197입니다.
+
 ## 0. 사전 조건 (5분)
 
 - GitHub 계정 (이미 있는 것으로 가정)
-- 메타마스크 등 **Celo 메인넷 지원 지갑** (폰 앱)
+- 브라우저에서 만든 Celo 메인넷 지갑 (폰 앱 설치 불필요)
 - 암호화폐 수령만 가능하다고 하셨으니, 지갑 주소를 폰에서 복사할 수 있으면 됩니다
 
 ## 1. 해커톤 등록 (Loops House) — 마감 12월 7일
@@ -23,7 +25,7 @@
    - **USD₮ 0.10개**: https://app.faucetdrops.io/faucet/celo-agentic-hackathons-usdt-c654 — 코드 `QXO4ND` (세 번째 글자가 **문자 O**)
 3. 두 파우셋 모두 **12월 7일까지** 유효, 선착순
 
-> 0.10 USD₮이면 x402 테스트 수십 회분입니다. 0.25 CELO는 가스로 오래 씁니다.
+> 테스트 비용은 서비스 가격과 네트워크 수수료에 따라 달라집니다.
 
 ## 3. API 키 2개 만들기 (폰 브라우저, 5분)
 
@@ -46,7 +48,7 @@ GitHub 앱/웹 → `ybride33-dot/Jev-used-` → **Settings → Secrets and varia
 
 | 이름 | 값 |
 | --- | --- |
-| `AGENT_PRIVATE_KEY` | 2번에서 만든 지갑의 개인키 (0x…) |
+| `AGENT_PRIVATE_KEY` | **등록하지 마세요** — 자동 결제 안전 점검 중 |
 | `TYPESAFE_API_KEY` | 3번의 TypeSafe 키 |
 | `AGENTVAULT_API_KEY` | 3번의 Agent Vault 키 |
 | `VAULT_SITE_URL` | 저장한 로그인의 로그인 페이지 URL (예. `https://www.figma.com/login`) |
@@ -58,8 +60,8 @@ GitHub 앱/웹 → `ybride33-dot/Jev-used-` → **Settings → Secrets and varia
 
 1. 저장소 → **Actions** 탭 → 좌측 **errand** → **Run workflow**
 2. `task` 입력: `Search X for posts about celo agents`
-3. 처음 한 번은 **register** 체크박스를 켠 채로 실행 (ERC-8004 등록 포함)
-4. 실행 끝나면 우측 **Summary**에서 결과 확인, 아래 **receipts** 아티팩트에서 `ledger.jsonl`·`agent-id.json` 내려받기
+3. **register는 체크하지 마세요.** ID 10197이 이미 등록되어 있으며, 이 브랜치에서 등록은 차단됩니다.
+4. 실행은 결제 없는 테스트입니다. 검색은 생략되며 실제 결제 영수증은 생성되지 않습니다.
 
 ## 6. 제출 전 점검 (12월 7일 09:00 GMT = 18:00 KST 마감)
 
@@ -73,7 +75,7 @@ GitHub 앱/웹 → `ybride33-dot/Jev-used-` → **Settings → Secrets and varia
 
 | 증상 | 해결 |
 | --- | --- |
-| 파우셋 "already claimed" | 다른 지갑 시도 또는 대기 (선착순) |
+| 파우셋 "already claimed" | 기존 수령 내역 및 파우셋 규칙 확인 |
 | 등록 tx가 지갑 0 CELO에서 실패 | CELO 파우셋부터 |
 | errand가 `sign_in skipped` | `VAULT_SITE_URL` 시크릿과 대시보드의 저장 로그인이 같은 사이트인지 |
 | `search_x`가 402/네트워크 실패 | USD₮ 잔액 확인, allowlist는 `gateway.usebuy.ai`만 허용됨 |
