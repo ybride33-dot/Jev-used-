@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { think, MODES, containsSensitiveText } from './thinking.mjs';
+import { searchGithub, validateQuery } from './research.mjs';
 
 const files = {
   '/': ['../web/index.html', 'text/html; charset=utf-8'],
@@ -26,7 +27,7 @@ async function readJson(req) {
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-export function createAppServer() {
+export function createAppServer({ search = searchGithub } = {}) {
   return createServer(async (req, res) => {
     try {
       const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -35,6 +36,14 @@ export function createAppServer() {
         const content = await readFile(new URL(path, import.meta.url));
         res.writeHead(200, {...headers, 'Content-Type':type});
         return res.end(content);
+      }
+      if (req.method === 'POST' && pathname === '/api/research') {
+        if (!(req.headers['content-type'] ?? '').startsWith('application/json')) return json(res, 415, {error:'JSON 요청이 필요해요.'});
+        const body = await readJson(req);
+        let query;
+        try { query = validateQuery(body.query); } catch (error) { return json(res, 400, {error:error.message}); }
+        try { return json(res, 200, await search(query)); }
+        catch { return json(res, 502, {error:'GitHub 검색에 실패했어요. 검색 한도나 연결 상태를 확인하고 나중에 다시 시도해줘.'}); }
       }
       if (req.method === 'POST' && pathname === '/api/think') {
         if (!(req.headers['content-type'] ?? '').startsWith('application/json')) return json(res, 415, {error:'JSON 요청이 필요해요.'});

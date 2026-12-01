@@ -21,7 +21,7 @@ There is **no enforced daily cap across GitHub Actions runs**. The old ledger is
 - **Deep Thinking:** the plan plus deterministic risk and evidence checks. It does not imply a more powerful model or hidden chain-of-thought.
 - **Ultra (beta):** the same plan plus at most one advisory Jev review and one optional OpenAI review when configured and explicitly opted in. Provider advice never executes tools or overrides policy. Missing keys, invalid output, or provider errors are reported as skipped/failed.
 
-The phone preview is offline-only for all modes, does not use model credentials, and does not perform search, login, booking, or payment. To call configured external APIs from the CLI or Actions you must separately enable `THINK_API_CONSENT=true` (or check `api_consent` in the workflow). Such calls **may cost money** and send the task text to providers; there is no monetary API spending cap. No external calls are made by default. Never include passwords or private keys in a task. No claim is made that Ultra accesses every AI or that it is measured to improve accuracy.
+The phone preview plans offline in all modes and never uses model credentials. Its separate, explicitly clicked GitHub research tool performs a free, read-only public repository search and sends the entered search query to GitHub. It does not search the wider web or X, sign in, book, or make payments. To call configured external APIs from the CLI or Actions you must separately enable `THINK_API_CONSENT=true` (or check `api_consent` in the workflow). Such calls **may cost money** and send the task text to providers; there is no monetary API spending cap. No external calls are made by default. Never include passwords or private keys in a task. No claim is made that Ultra accesses every AI or that it is measured to improve accuracy.
 
 ```bash
 npm ci
@@ -30,7 +30,7 @@ npm run think -- --mode deep "Search Celo news"   # offline planning
 npm run think -- --mode ultra "Search Celo news"  # offline unless explicitly opted in
 ```
 
-External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or `OPENAI_API_KEY`, optional `OPENAI_MODEL`, and `THINK_API_CONSENT=true`. Never put credentials in the task or commit them. Ultra makes at most two provider requests and disables Jev retries, but provider billing is outside this code's control. Neither provider has been tested with real credentials in this build.
+External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or `OPENAI_API_KEY`, optional `OPENAI_MODEL`, and `THINK_API_CONSENT=true`. Never put credentials in the task or commit them. Ultra makes at most two provider requests and disables Jev retries, but provider billing is outside this code's control. Neither provider has been tested with real credentials in this build. The separate GitHub search is unauthenticated and may be rate-limited. If your Node installation does not trust the system CA store, enable the system CA store (for example, `NODE_USE_SYSTEM_CA=1 npm run dev` on a supporting Node version); do not disable TLS verification.
 
 ## Layout
 

@@ -22,3 +22,26 @@ $('#run').addEventListener('click', async () => {
     $('#mode-badge').textContent=({standard:'Standard',deep:'Deep Thinking',ultra:'Ultra'})[mode]; $('#result').hidden=false; $('#result').scrollIntoView({behavior:'smooth',block:'start'});
   } catch (error) { $('#error').textContent=error.message || '다시 시도해줘.'; } finally { $('#run').disabled=false; }
 });
+
+$('#research-run').addEventListener('click', async () => {
+  const query = $('#research-query').value.trim();
+  $('#research-error').textContent = ''; $('#research-results').hidden = true;
+  if (!query) { $('#research-error').textContent = '검색할 키워드를 적어줘!'; return; }
+  $('#research-run').disabled = true;
+  try {
+    const response = await fetch('/api/research', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '검색에 실패했어.');
+    const list = $('#research-list'); list.replaceChildren();
+    for (const repo of data.results) {
+      const link = document.createElement('a'); link.className = 'repo'; link.href = repo.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      const title = document.createElement('b'); title.textContent = `${repo.name} ↗`;
+      const description = document.createElement('p'); description.textContent = repo.description || '설명 없음';
+      const meta = document.createElement('small'); meta.textContent = `★ ${repo.stars ?? '확인 불가'} · 마지막 업데이트 ${repo.updatedAt ? repo.updatedAt.slice(0, 10) : '확인 불가'}`;
+      link.append(title, description, meta); list.append(link);
+    }
+    $('#research-meta').textContent = data.results.length ? `GitHub 공개 저장소 ${data.totalCount.toLocaleString()}개 중 최대 5개 · 검색 시각 ${new Date(data.retrievedAt).toLocaleString()}` : '일치하는 공개 저장소가 없어요.';
+    $('#research-results').hidden = false;
+  } catch (error) { $('#research-error').textContent = error.message || '검색에 실패했어.'; }
+  finally { $('#research-run').disabled = false; }
+});
