@@ -1,0 +1,23 @@
+{
+  "name": "jev-used-agent",
+  "version": "0.1.0",
+  "description": "Jev decides, the agent acts: an errand agent for the Celo Agents Open for Business hackathon. Jev (TypeSafe System One) picks the next action, Agent Vault signs in without exposing credentials, and every request is paid over x402 on Celo mainnet within hard spending caps.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "agent": "node scripts/run-task.mjs",
+    "register": "node scripts/register-agent.mjs"
+  },
+  "dependencies": {
+    "@celo/attribution-tags": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "@typesafe-ai/sdk": "^0.7.0",
+    "@x402/evm": "^2.32.0",
+    "@x402/fetch": "^2.32.0",
+    "viem": "latest"
+  }
+}
