@@ -9,8 +9,10 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
-    "agent": "node scripts/run-task.mjs",
-    "register": "node scripts/register-agent.mjs"
+    "agent": "node scripts/run-errand.mjs",
+    "register": "node scripts/register-agent.mjs",
+    "think": "node scripts/think.mjs",
+    "dev": "node src/server.mjs"
   },
   "dependencies": {
     "@celo/attribution-tags": "latest",

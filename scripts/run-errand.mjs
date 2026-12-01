@@ -1,65 +1,41 @@
 #!/usr/bin/env node
-/**
- * Run one errand end-to-end. Designed for GitHub Actions (phone-friendly: trigger
- * from the Actions tab) or any machine with Node 22 + secrets.
- *
- * Usage:
- *   node scripts/run-errand.mjs "Search X for recent posts about celo agents"
- */
-import { runErrand } from "../src/agent.mjs";
-import { connectVault, closeVault } from "../src/vault.mjs";
-import { makeJevClient } from "../src/decisions.mjs";
-import { SPEND } from "../src/config.mjs";
+/** Offline-first errand runner. Paid requests and remote Vault execution are disabled. */
+import { runErrand } from '../src/agent.mjs';
+import { makeJevClient } from '../src/decisions.mjs';
+import { think, MODES, containsSensitiveText } from '../src/thinking.mjs';
 
-const task = process.argv.slice(2).join(" ").trim();
-if (!task) {
-  console.error('Usage: node scripts/run-errand.mjs "<task description>"');
-  process.exit(2);
-}
-
-const ledgerPath = process.env.LEDGER_PATH ?? new URL("../receipts/ledger.jsonl", import.meta.url).pathname;
-const jevClient = makeJevClient();
-console.log(`Jev:      ${jevClient ? "enabled (TYPESAFE_API_KEY set)" : "fallback plan (no key)"}`);
-console.log(`Ledger:   ${ledgerPath}`);
-console.log(`Caps:     $${SPEND.maxPerPaymentUsd}/payment, $${SPEND.dailyCapUsd}/day`);
-console.log(`Task:     ${task}`);
-
-let vaultClient = null;
-if (process.env.AGENTVAULT_API_KEY && process.env.VAULT_SITE_URL) {
-  try {
-    console.log("Vault:    connecting to local Agent Vault MCP...");
-    vaultClient = await connectVault();
-    console.log("Vault:    connected");
-  } catch (err) {
-    console.warn(`Vault:    unavailable (${err?.message ?? err}); sign_in steps will be skipped`);
-  }
+const args = process.argv.slice(2);
+let mode = process.env.THINK_MODE || 'deep';
+if (args[0] === '--mode') { mode = args[1]; args.splice(0, 2); }
+const task = args.join(' ').trim();
+if (!task || !MODES.includes(mode)) {
+  console.error('Usage: node scripts/run-errand.mjs [--mode standard|deep|ultra] "task"');
+  process.exitCode = 2;
+} else if (containsSensitiveText(task)) {
+  console.error('Task appears to contain a secret. Remove it before running.');
+  process.exitCode = 2;
 } else {
-  console.log("Vault:    not configured (AGENTVAULT_API_KEY / VAULT_SITE_URL); sign_in will be skipped");
-}
-
-try {
-  const result = await runErrand({
-    task,
-    ledgerPath,
-    privateKey: process.env.AGENT_PRIVATE_KEY,
-    jevClient,
-    vaultClient,
-    siteUrl: process.env.VAULT_SITE_URL,
-  });
-  console.log("\n=== Errand complete ===");
-  console.log(JSON.stringify(result, null, 2));
-  // Machine-readable summary for GitHub Actions step summary
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    const { appendFileSync } = await import("node:fs");
-    appendFileSync(
-      process.env.GITHUB_STEP_SUMMARY,
-      `## Errand result\n\n- **Task:** ${task}\n- **Spent:** $${result.spentUsd.toFixed(4)} today\n- **Steps:** ${result.steps}\n- **Done:** ${result.done.join(", ") || "—"}\n\n${result.notes.map((n) => `- ${n}`).join("\n")}\n`,
-    );
+  try {
+    const allowExternal = process.env.THINK_API_CONSENT === 'true';
+    const advisory = await think({
+      task, mode, allowExternal,
+      jevClient: allowExternal && process.env.TYPESAFE_API_KEY ? makeJevClient() : null,
+      openaiKey: allowExternal ? process.env.OPENAI_API_KEY : '',
+      openaiModel: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+    });
+    const ledgerPath = process.env.LEDGER_PATH ?? new URL('../receipts/ledger.jsonl', import.meta.url).pathname;
+    // Advisory model output cannot decide or execute actions. No wallet or vault key is used.
+    const result = await runErrand({ task, ledgerPath, jevClient: null, vaultClient: null });
+    console.log(JSON.stringify({ advisory, result }, null, 2));
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      const { appendFileSync } = await import('node:fs');
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+        `## Errand (non-paying)\n\n- Mode: ${mode}\n- Status: ${result.status}\n- API calls: ${advisory.externalCalls}\n- Completed: ${result.done.join(', ') || 'none'}\n- Skipped or unconfirmed: ${result.outcomes.filter((o) => o.status !== 'completed').map((o) => o.action).join(', ') || 'none'}\n`);
+    }
+    // An incomplete errand must not be mistaken for an end-to-end success.
+    if (result.status === 'incomplete') process.exitCode = 1;
+  } catch (error) {
+    console.error(`Errand failed: ${error.message}`);
+    process.exitCode = 1;
   }
-  process.exit(0);
-} catch (err) {
-  console.error("Errand failed:", err);
-  process.exit(1);
-} finally {
-  if (vaultClient) await closeVault(vaultClient);
 }

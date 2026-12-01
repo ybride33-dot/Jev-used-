@@ -1,0 +1,24 @@
+const $ = (selector) => document.querySelector(selector);
+for (const button of document.querySelectorAll('[data-example]')) button.addEventListener('click', () => { $('#task').value = button.dataset.example; $('#task').focus(); });
+$('#run').addEventListener('click', async () => {
+  const task = $('#task').value.trim(); const mode = document.querySelector('input[name="mode"]:checked').value;
+  $('#error').textContent = ''; $('#result').hidden = true;
+  if (!task) { $('#error').textContent = '먼저 부탁할 일을 적어줘!'; return; }
+  $('#run').disabled = true;
+  try {
+    const response = await fetch('/api/think', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({task,mode}) });
+    const data = await response.json(); if (!response.ok) throw new Error(data.error || '요청에 실패했어요.');
+    const titles = { sign_in:'로그인 확인', search:'정보 찾기', reserve:'예약 조건 확인', report:'결과 정리', clarify:'필요한 정보 확인' };
+    const descriptions = { sign_in:'승인된 로그인 수단과 대상 사이트가 필요해요.', search:'사용할 검색 도구와 출처를 확인해야 해요.', reserve:'장소, 날짜, 시간, 인원과 최종 승인이 필요해요.', report:'확인된 사실과 아직 모르는 내용을 구분해요.', clarify:'목표와 필요한 정보를 더 알려줘야 해요.' };
+    const plan = $('#plan'); plan.replaceChildren();
+    data.plan.steps.forEach((step,index) => { const item=document.createElement('div');item.className='step';const n=document.createElement('div');n.className='number';n.textContent=String(index+1).padStart(2,'0');const body=document.createElement('div');const title=document.createElement('b');title.textContent=titles[step.id]||step.id;const detail=document.createElement('p');detail.textContent=descriptions[step.id]||'필요한 정보를 확인해요.';body.append(title,detail);item.append(n,body);plan.append(item); });
+    const warnings=$('#warnings');warnings.replaceChildren();const notes=[];
+    if(mode!=='standard') notes.push('⚑ 계획과 위험을 점검했어. 외부 내용은 그대로 믿지 않아.');
+    if(data.plan.steps.some(s=>s.id==='search')) notes.push('⚑ 실제 검색은 아직 실행되지 않았어. 유료 검색은 안전 점검 중이야.');
+    if(data.plan.steps.some(s=>s.id==='reserve')) notes.push('⚑ 실제 예약은 지원되지 않아. 예약 전에는 반드시 확인이 필요해.');
+    if(mode!=='standard' && data.review?.questions?.length) notes.push('⚑ 더 필요한 정보: ' + (data.plan.steps.some(s=>s.id==='reserve') ? '예약할 곳과 날짜·시간·인원, 최종 승인' : '구체적인 목표와 조건') + '.');
+    if(mode==='ultra') notes.push('⚑ 이 화면에서는 외부 AI를 호출하지 않았어. API 연결은 별도 설정과 동의가 필요해.');
+    notes.forEach(text=>{const p=document.createElement('p');p.textContent=text;warnings.append(p)});
+    $('#mode-badge').textContent=({standard:'Standard',deep:'Deep Thinking',ultra:'Ultra'})[mode]; $('#result').hidden=false; $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+  } catch (error) { $('#error').textContent=error.message || '다시 시도해줘.'; } finally { $('#run').disabled=false; }
+});

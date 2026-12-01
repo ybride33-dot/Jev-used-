@@ -15,6 +15,23 @@ Jev decides, the agent acts:
 
 There is **no enforced daily cap across GitHub Actions runs**. The old ledger is local to each ephemeral runner, checks a fixed estimate rather than the actual authorization, and can miss failed/uncertain payments or concurrent runs. Host allowlisting and per-payment limits also require end-to-end verification. Paid requests fail closed until durable, atomic, tested accounting and settlement reconciliation are implemented. Do not use the agent with a funded key.
 
+## Thinking modes
+
+- **Standard:** offline intent-based plan.
+- **Deep Thinking:** the plan plus deterministic risk and evidence checks. It does not imply a more powerful model or hidden chain-of-thought.
+- **Ultra (beta):** the same plan plus at most one advisory Jev review and one optional OpenAI review when configured and explicitly opted in. Provider advice never executes tools or overrides policy. Missing keys, invalid output, or provider errors are reported as skipped/failed.
+
+The phone preview is offline-only for all modes, does not use model credentials, and does not perform search, login, booking, or payment. To call configured external APIs from the CLI or Actions you must separately enable `THINK_API_CONSENT=true` (or check `api_consent` in the workflow). Such calls **may cost money** and send the task text to providers; there is no monetary API spending cap. No external calls are made by default. Never include passwords or private keys in a task. No claim is made that Ultra accesses every AI or that it is measured to improve accuracy.
+
+```bash
+npm ci
+npm run dev                                      # phone-friendly preview on port 3000
+npm run think -- --mode deep "Search Celo news"   # offline planning
+npm run think -- --mode ultra "Search Celo news"  # offline unless explicitly opted in
+```
+
+External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or `OPENAI_API_KEY`, optional `OPENAI_MODEL`, and `THINK_API_CONSENT=true`. Never put credentials in the task or commit them. Ultra makes at most two provider requests and disables Jev retries, but provider billing is outside this code's control. Neither provider has been tested with real credentials in this build.
+
 ## Layout
 
 ```

@@ -56,24 +56,26 @@ export async function decideNext(state, client = null) {
 }
 
 export function availableActions(state) {
-  const out = [];
-  if (!state.done.includes(ACTIONS.SIGN_IN) && state.step > 1) out.push(ACTIONS.SIGN_IN);
-  if (!state.done.includes(ACTIONS.SEARCH_X)) out.push(ACTIONS.SEARCH_X);
-  if (state.done.length > 0 && !state.done.includes(ACTIONS.REPORT)) out.push(ACTIONS.REPORT);
-  if (out.length === 0) out.push(ACTIONS.DONE);
+  const text = String(state.task ?? "");
+  const wantsSignIn = /\b(sign\s*in(?:to)?|log\s*in|login)\b|로그인/i.test(text);
+  const wantsSearch = /\b(search|find|research|lookup|look up|investigate)\b|검색|찾아|조사/i.test(text);
   if (state.step >= state.maxSteps - 1) return [ACTIONS.DONE];
-  return out;
+  const out = [];
+  if (wantsSignIn && !state.done.includes(ACTIONS.SIGN_IN)) out.push(ACTIONS.SIGN_IN);
+  if (wantsSearch && !state.done.includes(ACTIONS.SEARCH_X)) out.push(ACTIONS.SEARCH_X);
+  if (!state.done.includes(ACTIONS.REPORT)) out.push(ACTIONS.REPORT);
+  return out.length ? out : [ACTIONS.DONE];
 }
 
-/** Deterministic plan: search first (always useful), then sign-in if task names a site, then report. */
+/** Code controls action ordering; never sign in unless explicitly requested. */
 function fallbackAction(state, available) {
-  if (available.includes(ACTIONS.SEARCH_X)) return ACTIONS.SEARCH_X;
   if (available.includes(ACTIONS.SIGN_IN)) return ACTIONS.SIGN_IN;
+  if (available.includes(ACTIONS.SEARCH_X)) return ACTIONS.SEARCH_X;
   if (available.includes(ACTIONS.REPORT)) return ACTIONS.REPORT;
   return ACTIONS.DONE;
 }
 
 export function makeJevClient() {
   if (!process.env.TYPESAFE_API_KEY) return null;
-  return new TypeSafeClient();
+  return new TypeSafeClient({ logLevel: "off", timeout: 15000, retry: { maxRetries: 0 } });
 }

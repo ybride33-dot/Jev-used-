@@ -6,6 +6,7 @@ import { SPEND } from "./config.mjs";
 import { appendReceipt, readReceipts, withinDailyCap } from "./ledger.mjs";
 import { ACTIONS, decideNext } from "./decisions.mjs";
 import { makePayingFetch, paidPost } from "./payments.mjs";
+import { buildPlan } from "./thinking.mjs";
 
 const X_SEARCH_URL = "https://gateway.usebuy.ai/v1/social/x/posts/search";
 
@@ -36,8 +37,16 @@ export async function runErrand(opts) {
   if (!task?.trim()) throw new Error("task is required");
 
   const receipts = readReceipts(ledgerPath);
-  const state = { task, done: [], spentUsd: 0, step: 0, maxSteps, notes: [] };
+  const state = { task, done: [], outcomes: [], spentUsd: 0, step: 0, maxSteps, notes: [] };
   const payingFetch = privateKey ? makePayingFetch({ privateKey }) : null;
+  const plan = buildPlan(task);
+  if (plan.steps.some((step) => step.id === "reserve")) {
+    state.outcomes.push({ action: "reserve", status: "unsupported", reason: "Booking is not implemented and must not be submitted without approval." });
+    state.notes.push("reservation not performed: booking is not implemented");
+  }
+  if (plan.steps.some((step) => step.id === "clarify")) {
+    state.outcomes.push({ action: "clarify", status: "needed", reason: "The task needs clarification." });
+  }
 
   while (state.step < maxSteps) {
     const decision = await decideNext(state, jevClient);
@@ -51,6 +60,7 @@ export async function runErrand(opts) {
       if (!payingFetch) {
         state.notes.push("search_x skipped: no AGENT_PRIVATE_KEY");
         state.done.push(ACTIONS.SEARCH_X);
+        state.outcomes.push({ action: ACTIONS.SEARCH_X, status: "skipped", reason: "Paid search is disabled or no key is configured." });
         continue;
       }
       const quote = await checkDailyCap(receipts, state, 0.01, now());
@@ -75,6 +85,7 @@ export async function runErrand(opts) {
       receipts.push(receipt);
       state.spentUsd += usd;
       state.done.push(ACTIONS.SEARCH_X);
+      state.outcomes.push({ action: ACTIONS.SEARCH_X, status: res.ok ? "completed" : "failed" });
       state.notes.push(`search_x ${res.status} $${usd} topic="${topic}"`);
       if (!res.ok) break; // don't keep hammering a failing endpoint
       continue;
@@ -84,6 +95,7 @@ export async function runErrand(opts) {
       if (!vaultClient) {
         state.notes.push("sign_in skipped: no Agent Vault connection");
         state.done.push(ACTIONS.SIGN_IN);
+        state.outcomes.push({ action: ACTIONS.SIGN_IN, status: "skipped", reason: "No Agent Vault connection." });
         continue;
       }
       const { signIn } = await import("./vault.mjs");
@@ -100,12 +112,14 @@ export async function runErrand(opts) {
       appendReceipt(ledgerPath, receipt);
       receipts.push(receipt);
       state.done.push(ACTIONS.SIGN_IN);
+      state.outcomes.push({ action: ACTIONS.SIGN_IN, status: result.ok ? "completed" : "unconfirmed" });
       state.notes.push(`sign_in: ${result.detail}`);
       continue;
     }
 
     if (action === ACTIONS.REPORT) {
       state.done.push(ACTIONS.REPORT);
+      state.outcomes.push({ action: ACTIONS.REPORT, status: "planned", reason: "No evidence-backed task report has been produced." });
       continue;
     }
 
@@ -117,9 +131,12 @@ export async function runErrand(opts) {
     task,
     steps: state.step,
     spentUsd: state.spentUsd,
-    done: state.done,
+    done: state.outcomes.filter((o) => o.status === "completed").map((o) => o.action),
+    outcomes: state.outcomes,
+    status: state.outcomes.some((o) => o.status !== "completed") ? "incomplete" : "reported",
     notes: state.notes,
-    withinDailyCap: withinDailyCap(receipts, 0, SPEND.dailyCapUsd, now()),
+    spendingEnabled: false,
+    localLedgerBelowConfiguredCap: withinDailyCap(receipts, 0, SPEND.dailyCapUsd, now()),
   };
 }
 

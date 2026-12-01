@@ -5,6 +5,15 @@ name: errand
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Thinking mode (advisory, no paid x402)"
+        type: choice
+        options: [standard, deep, ultra]
+        default: deep
+      api_consent:
+        description: "Allow Ultra to call configured external AI APIs (may cost money)"
+        type: boolean
+        default: false
       task:
         description: "Errand for the agent (e.g. Search X for posts about celo agents)"
         required: true
@@ -30,7 +39,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Unit tests (offline)
         run: npm test
@@ -43,9 +52,10 @@ jobs:
 
       - name: Run errand
         env:
-          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
-          AGENTVAULT_API_KEY: ${{ secrets.AGENTVAULT_API_KEY }}
-          VAULT_SITE_URL: ${{ secrets.VAULT_SITE_URL }}
+          THINK_MODE: ${{ inputs.mode }}
+          THINK_API_CONSENT: ${{ inputs.api_consent }}
+          TYPESAFE_API_KEY: ${{ inputs.api_consent && secrets.TYPESAFE_API_KEY || '' }}
+          OPENAI_API_KEY: ${{ inputs.api_consent && secrets.OPENAI_API_KEY || '' }}
           ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
           LEDGER_PATH: receipts/ledger.jsonl
           ERRAND_TASK: ${{ inputs.task }}

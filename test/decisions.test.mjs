@@ -16,9 +16,9 @@ test("fallback plan picks search_x when not done", async () => {
   assert.equal(d.source, "fallback");
 });
 
-test("after search, fallback offers sign_in then report", async () => {
+test("search-only task reports without an unrelated login", async () => {
   const d = await decideNext({ ...base, done: [ACTIONS.SEARCH_X], step: 2 }, null);
-  assert.equal(d.action, ACTIONS.SIGN_IN);
+  assert.equal(d.action, ACTIONS.REPORT);
 });
 
 test("last step forces DONE", async () => {
@@ -41,7 +41,7 @@ test("jev client is used when provided", async () => {
     }),
   };
   // Make SIGN_IN available
-  const state = { ...base, done: [ACTIONS.SEARCH_X], step: 2 };
+  const state = { ...base, task: "Log in then search X", done: [ACTIONS.SEARCH_X], step: 2 };
   const d = await decideNext(state, fake);
   assert.equal(d.action, ACTIONS.SIGN_IN);
   assert.equal(d.source, "jev");
@@ -60,4 +60,9 @@ test("jev throwing falls back without crashing", async () => {
   const fake = { systemOne: async () => { throw new Error("quota"); } };
   const d = await decideNext(base, fake);
   assert.equal(d.source, "fallback");
+});
+
+test("login is ordered before search when explicitly requested", async () => {
+  const result = await decideNext({ ...base, task: "Log in then search X", done: [] });
+  assert.equal(result.action, ACTIONS.SIGN_IN);
 });

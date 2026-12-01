@@ -60,8 +60,9 @@ GitHub 앱/웹 → `ybride33-dot/Jev-used-` → **Settings → Secrets and varia
 
 1. 저장소 → **Actions** 탭 → 좌측 **errand** → **Run workflow**
 2. `task` 입력: `Search X for posts about celo agents`
-3. **register는 체크하지 마세요.** ID 10197이 이미 등록되어 있으며, 이 브랜치에서 등록은 차단됩니다.
-4. 실행은 결제 없는 테스트입니다. 검색은 생략되며 실제 결제 영수증은 생성되지 않습니다.
+3. `mode`에서 standard, deep 또는 ultra를 고르세요. **register는 체크하지 마세요.** ID 10197이 이미 등록되어 있으며 이 브랜치에서 재등록은 차단됩니다.
+4. `api_consent`는 기본 꺼짐입니다. 켜면 설정된 외부 AI에 작업 내용이 전송되고 요금이 생길 수 있습니다. 현재 별도 동의 없이 켜지 마세요.
+5. 실행은 결제 없는 테스트입니다. 검색은 생략되며 실제 결제 영수증은 생성되지 않습니다.
 
 ## 6. 제출 전 점검 (12월 7일 09:00 GMT = 18:00 KST 마감)
 

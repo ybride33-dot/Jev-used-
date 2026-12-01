@@ -19,7 +19,9 @@ test("extractTopic pulls quoted/after-about phrases", () => {
 test("errand without key or vault completes with skips, no crash", async () => {
   const p = ledger();
   const result = await runErrand({ task: "Search X for posts about celo", ledgerPath: p, maxSteps: 6 });
-  assert.ok(result.done.includes(ACTIONS.SEARCH_X)); // skipped but marked done
+  assert.ok(!result.done.includes(ACTIONS.SEARCH_X));
+  assert.equal(result.status, "incomplete");
+  assert.ok(result.outcomes.some((o) => o.action === ACTIONS.SEARCH_X && o.status === "skipped"));
   assert.ok(result.notes.some((n) => n.includes("no AGENT_PRIVATE_KEY")));
   assert.equal(result.spentUsd, 0);
   assert.equal(readReceipts(p).length, 0); // nothing recorded when nothing spent
