@@ -79,5 +79,15 @@ for (const f of FAUCETS) {
 console.log("\n=== Summary ===");
 console.log(JSON.stringify(results, null, 2));
 
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const { appendFileSync } = await import("node:fs");
+  let md = "## Faucet claim results\n\n";
+  for (const r of results) {
+    const ok = !r.error && r.status && r.status < 400;
+    md += `- **${r.name}**: ${ok ? "✅" : "❌"} HTTP ${r.status ?? "-"} — \`${(r.text ?? r.error ?? r.skipped ?? "").slice(0, 400)}\`\n`;
+  }
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+}
+
 const failed = results.some((r) => r.error || (r.status && r.status >= 400));
 process.exit(failed ? 1 : 0);
