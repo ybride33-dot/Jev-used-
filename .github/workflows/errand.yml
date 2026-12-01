@@ -15,7 +15,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   run:
@@ -50,7 +50,20 @@ jobs:
           VAULT_SITE_URL: ${{ secrets.VAULT_SITE_URL }}
           ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
           LEDGER_PATH: receipts/ledger.jsonl
-        run: node scripts/run-errand.mjs "${{ inputs.task }}"
+        run: node scripts/run-errand.mjs "${{ inputs.task }}" 2>&1 | tee errand-output.txt; exit ${PIPESTATUS[0]}
+
+      - name: Commit logs + receipts
+        if: always()
+        run: |
+          git config user.name "errand-bot"
+          git config user.email "errand-bot@users.noreply.github.com"
+          mkdir -p receipts
+          cp errand-output.txt errand-latest.txt 2>/dev/null || true
+          cp agent-id.json agent-id.json 2>/dev/null || true
+          git add errand-latest.txt agent-id.json receipts/ 2>/dev/null || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "errand run ${GITHUB_RUN_ID}"
+          git push origin HEAD:errand-logs --force
 
       - name: Upload receipts
         if: always()
@@ -60,4 +73,5 @@ jobs:
           path: |
             receipts/
             agent-id.json
+            errand-output.txt
           if-no-files-found: ignore
