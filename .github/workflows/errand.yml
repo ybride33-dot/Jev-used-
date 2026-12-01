@@ -5,6 +5,10 @@ name: errand
 on:
   workflow_dispatch:
     inputs:
+      migrate:
+        description: "One-time transfer from exposed wallet to replacement"
+        type: boolean
+        default: false
       task:
         description: "Errand for the agent (e.g. Search X for posts about celo agents)"
         required: true
@@ -15,10 +19,11 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   run:
+    if: ${{ !inputs.migrate }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,6 +40,11 @@ jobs:
       - name: Unit tests (offline)
         run: npm test
 
+      - name: Refuse known-exposed wallet
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+        run: node scripts/check-wallet-safety.mjs
+
       - name: Register ERC-8004 identity (optional, one-shot)
         if: inputs.register
         env:
@@ -50,20 +60,8 @@ jobs:
           VAULT_SITE_URL: ${{ secrets.VAULT_SITE_URL }}
           ATTRIBUTION_CODES: ${{ secrets.ATTRIBUTION_CODES }}
           LEDGER_PATH: receipts/ledger.jsonl
-        run: node scripts/run-errand.mjs "${{ inputs.task }}" 2>&1 | tee errand-output.txt; exit ${PIPESTATUS[0]}
-
-      - name: Commit logs + receipts
-        if: always()
-        run: |
-          git config user.name "errand-bot"
-          git config user.email "errand-bot@users.noreply.github.com"
-          mkdir -p receipts
-          cp errand-output.txt errand-latest.txt 2>/dev/null || true
-          cp agent-id.json agent-id.json 2>/dev/null || true
-          git add errand-latest.txt agent-id.json receipts/ 2>/dev/null || true
-          git diff --cached --quiet && echo "no changes" && exit 0
-          git commit -m "errand run ${GITHUB_RUN_ID}"
-          git push origin HEAD:errand-logs --force
+          ERRAND_TASK: ${{ inputs.task }}
+        run: node scripts/run-errand.mjs "$ERRAND_TASK"
 
       - name: Upload receipts
         if: always()
@@ -73,5 +71,28 @@ jobs:
           path: |
             receipts/
             agent-id.json
-            errand-output.txt
           if-no-files-found: ignore
+
+  migrate:
+    if: ${{ inputs.migrate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Transfer agent identity
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+        run: node scripts/migrate-exposed-wallet.mjs identity
+      - name: Transfer USD₮
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+        run: node scripts/migrate-exposed-wallet.mjs usdt
+      - name: Transfer remaining CELO
+        env:
+          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
+        run: node scripts/migrate-exposed-wallet.mjs celo
