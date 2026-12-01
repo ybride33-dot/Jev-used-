@@ -5,6 +5,17 @@ import { createPublicClient, createWalletClient, encodeFunctionData, http, isAdd
 import { celo } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 
+function reportFailure(error) {
+  const message = String(error?.shortMessage || error?.message || error || 'Unknown error')
+    .replace(/0x[a-fA-F0-9]{8,}/g, '[redacted]')
+    .replace(/[\r\n%]/g, ' ')
+    .slice(0, 400);
+  console.error(`::error::Migration failed: ${message}`);
+  process.exitCode = 1;
+}
+process.on('unhandledRejection', reportFailure);
+process.on('uncaughtException', reportFailure);
+
 const source = '0x16461E348972F50A49C5461C17F802e87C35F302';
 const destination = '0x384F8377ed2a03030C90E2435f770657F1841597';
 const registry = '0x8004A169FB4a3325136EB29fA0ceB6D2e539a432';
