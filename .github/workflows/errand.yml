@@ -5,10 +5,6 @@ name: errand
 on:
   workflow_dispatch:
     inputs:
-      migrate:
-        description: "One-time transfer from exposed wallet to replacement"
-        type: boolean
-        default: false
       task:
         description: "Errand for the agent (e.g. Search X for posts about celo agents)"
         required: true
@@ -23,7 +19,6 @@ permissions:
 
 jobs:
   run:
-    if: ${{ !inputs.migrate }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -72,27 +67,3 @@ jobs:
             receipts/
             agent-id.json
           if-no-files-found: ignore
-
-  migrate:
-    if: ${{ inputs.migrate }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Transfer agent identity
-        env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
-        run: node scripts/migrate-exposed-wallet.mjs identity
-      - name: Transfer USD₮
-        env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
-        run: node scripts/migrate-exposed-wallet.mjs usdt
-      - name: Transfer remaining CELO
-        env:
-          AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
-        run: node scripts/migrate-exposed-wallet.mjs celo
