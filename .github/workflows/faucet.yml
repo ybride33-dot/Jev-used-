@@ -20,7 +20,13 @@ jobs:
       - name: Claim CELO + USD₮ faucets
         env:
           CLAIM_ADDRESS: "0x16461E348972F50A49C5461C17F802e87C35F302"
-        run: node scripts/claim-faucets.mjs
+        run: node scripts/claim-faucets.mjs 2>&1 | tee claim-output.txt; exit ${PIPESTATUS[0]}
+      - name: Upload claim log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claim-output
+          path: claim-output.txt
       - name: Check balances on Celo
         run: |
           node --input-type=module -e '
