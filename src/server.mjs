@@ -8,10 +8,11 @@ import { searchGithub, validateQuery } from './research.mjs';
 const files = {
   '/': ['../web/index.html', 'text/html; charset=utf-8'],
   '/app.js': ['../web/app.js', 'text/javascript; charset=utf-8'],
+  '/wiki.mjs': ['../web/wiki.mjs', 'text/javascript; charset=utf-8'],
   '/style.css': ['../web/style.css', 'text/css; charset=utf-8'],
 };
 const headers = {
-  'Content-Security-Policy': "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'",
+  'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://ko.wikipedia.org https://en.wikipedia.org; object-src 'none'; base-uri 'none'; form-action 'self'",
   'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store',
 };
 function json(res, code, data) {

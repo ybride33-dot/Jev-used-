@@ -1,3 +1,4 @@
+import { searchWikipedia } from './wiki.mjs';
 const $ = (selector) => document.querySelector(selector);
 for (const button of document.querySelectorAll('[data-example]')) button.addEventListener('click', () => { $('#task').value = button.dataset.example; $('#task').focus(); });
 $('#run').addEventListener('click', async () => {
@@ -44,4 +45,27 @@ $('#research-run').addEventListener('click', async () => {
     $('#research-results').hidden = false;
   } catch (error) { $('#research-error').textContent = error.message || '검색에 실패했어.'; }
   finally { $('#research-run').disabled = false; }
+});
+
+
+$('#wiki-run').addEventListener('click', async () => {
+  const query = $('#wiki-query').value.trim();
+  const language = $('#wiki-language').value;
+  $('#wiki-error').textContent = ''; $('#wiki-results').hidden = true;
+  if (!query) { $('#wiki-error').textContent = '검색할 키워드를 적어줘!'; return; }
+  $('#wiki-run').disabled = true;
+  try {
+    const data = await searchWikipedia(query, {language});
+    const list = $('#wiki-list'); list.replaceChildren();
+    for (const page of data.results) {
+      const link = document.createElement('a'); link.className = 'repo'; link.href = page.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      const title = document.createElement('b'); title.textContent = `${page.title} ↗`;
+      const extract = document.createElement('p'); extract.textContent = page.extract || '요약이 없어요. 원문을 확인해주세요.';
+      const meta = document.createElement('small'); meta.textContent = language === 'ko' ? '한국어 위키백과' : 'English Wikipedia';
+      link.append(title, extract, meta); list.append(link);
+    }
+    $('#wiki-meta').textContent = data.results.length ? `위키백과 문서 ${data.results.length}개` : '일치하는 문서가 없어요. 다른 검색어를 써봐!';
+    $('#wiki-results').hidden = false;
+  } catch (error) { $('#wiki-error').textContent = error.message || '위키백과 검색에 실패했어.'; }
+  finally { $('#wiki-run').disabled = false; }
 });
