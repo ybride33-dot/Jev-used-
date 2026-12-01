@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   claim:
@@ -21,12 +21,16 @@ jobs:
         env:
           CLAIM_ADDRESS: "0x16461E348972F50A49C5461C17F802e87C35F302"
         run: node scripts/claim-faucets.mjs 2>&1 | tee claim-output.txt; exit ${PIPESTATUS[0]}
-      - name: Upload claim log
+      - name: Commit claim log to faucet-logs branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: claim-output
-          path: claim-output.txt
+        run: |
+          git config user.name "faucet-bot"
+          git config user.email "faucet-bot@users.noreply.github.com"
+          cp claim-output.txt claim-latest.txt
+          git add claim-latest.txt
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "faucet claim log run ${GITHUB_RUN_ID}"
+          git push origin HEAD:faucet-logs --force
       - name: Check balances on Celo
         run: |
           node --input-type=module -e '
