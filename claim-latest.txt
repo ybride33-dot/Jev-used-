@@ -1,0 +1,37 @@
+
+[CELO] faucet balance=57839000000000000000 claim_amount=250000000000000000 active=true paused=false
+
+=== Claim CELO (celo-agentic-hackathons-celo-3585) ===
+POST https://faucetdrops-backend.onrender.com/claim
+{"userAddress":"0x16461E348972F50A49C5461C17F802e87C35F302","faucetAddress":"0xe0a88d9408460c097bfc4552b1a4a4055ed23585","secretCode":"PM2M4C","chainId":42220,"shouldWhitelist":true}
+HTTP 500
+{"detail":"Failed to claim tokens: ('0x646cf558', '0x646cf558')"}
+
+[USD₮] faucet balance=4849200 claim_amount=100000 active=true paused=false
+
+=== Claim USD₮ (celo-agentic-hackathons-usdt-c654) ===
+POST https://faucetdrops-backend.onrender.com/claim
+{"userAddress":"0x16461E348972F50A49C5461C17F802e87C35F302","faucetAddress":"0x38e18a785b818ecf8e0e80aa3b4df1f546c2c654","secretCode":"QXO4ND","chainId":42220,"shouldWhitelist":true}
+HTTP 200
+{"success":true,"txHash":"7f30d3e797d4e940cac2c398122fcd1cc21978d9e78dded7521fe7dda76976b3"}
+
+=== Summary ===
+[
+  {
+    "name": "CELO",
+    "status": 500,
+    "json": {
+      "detail": "Failed to claim tokens: ('0x646cf558', '0x646cf558')"
+    },
+    "text": "{\"detail\":\"Failed to claim tokens: ('0x646cf558', '0x646cf558')\"}"
+  },
+  {
+    "name": "USD₮",
+    "status": 200,
+    "json": {
+      "success": true,
+      "txHash": "7f30d3e797d4e940cac2c398122fcd1cc21978d9e78dded7521fe7dda76976b3"
+    },
+    "text": "{\"success\":true,\"txHash\":\"7f30d3e797d4e940cac2c398122fcd1cc21978d9e78dded7521fe7dda76976b3\"}"
+  }
+]
