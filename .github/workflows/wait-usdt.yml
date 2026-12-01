@@ -1,0 +1,40 @@
+name: wait-usdt
+
+# Polls the USD₮ faucet until the owner refills it, then claims immediately.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to poll"
+        default: "8"
+      address:
+        description: "Claim address"
+        default: "0x16461E348972F50A49C5461C17F802e87C35F302"
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Poll and claim USD₮
+        env:
+          CLAIM_ADDRESS: ${{ inputs.address }}
+          WAIT_MINUTES: ${{ inputs.minutes }}
+        run: node scripts/wait-usdt-faucet.mjs 2>&1 | tee wait-output.txt; exit ${PIPESTATUS[0]}
+      - name: Commit log
+        if: always()
+        run: |
+          git config user.name "faucet-bot"
+          git config user.email "faucet-bot@users.noreply.github.com"
+          cp wait-output.txt wait-usdt-latest.txt
+          git add wait-usdt-latest.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "usdt wait log run ${GITHUB_RUN_ID}"
+          git push origin HEAD:faucet-logs --force
