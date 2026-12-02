@@ -11,6 +11,13 @@
 - A live, unauthenticated GitHub search for `celo agent` returned real public repository links (for example, [Celo-HaiTi/celoht-dapp](https://github.com/Celo-HaiTi/celoht-dapp)); this is a free informational demo, not onchain payment or evidence of track qualification.
 - This branch includes a phone-friendly offline planner with Standard, Deep Thinking and an Ultra integration prototype. Neither the provider integrations nor increased accuracy have been verified with live API credentials.
 
+## Loops registration status and next steps
+
+- An unauthenticated official Loops CLI 0.7.1 check on GitHub Actions successfully looked up the public event, but the actual enrollment command returned `NOT_AUTHENTICATED`. See [diagnostic run](https://github.com/ybride33-dot/Jev-used-/actions/runs/46885166898). The diagnostic did not use account credentials or submit a project.
+- Official enrollment is at https://www.loops.house/agents-open-for-business/enroll. Authentication and a display name are required; optional demographic information must not be invented. The owner's existing GitHub CLI access is not a Loops session.
+- After authenticated participant enrollment, verify its confirmation and inspect the project fields and track requirements before creating a project or making any submission. Use the actual repository URL above; do not claim a track is complete without evidence.
+- Follow the organizer's attribution instructions and record the actual code if one is issued. Do not claim a locally derived code was issued by the organizer. Previous transactions cannot be modified retroactively; whether they qualify requires independent verification.
+
 ## Remaining requirements
 
 1. Enroll the owner and repository on [Loops House](https://www.loops.house/agents-open-for-business), and confirm the project wallet and any organizer-issued attribution instructions. This has not been verified.
