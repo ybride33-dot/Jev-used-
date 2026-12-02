@@ -97,3 +97,22 @@ $('#brief-run').addEventListener('click', async () => {
   } catch (error) { $('#brief-error').textContent=error.message || '조사에 실패했어.'; }
   finally { $('#brief-run').disabled=false; }
 });
+
+
+$('#code-run').addEventListener('click', async () => {
+  $('#code-error').textContent=''; $('#code-results').hidden=true; $('#code-run').disabled=true;
+  try {
+    const { checkCode } = await import('./codecheck.mjs');
+    const result=checkCode($('#code-input').value, $('#code-language').value);
+    const labels={valid:'문법 검사 통과', invalid:'문법 오류 발견', unknown:'문법 검사 미완료'};
+    $('#code-summary').textContent=labels[result.syntax];
+    const list=$('#code-list'); list.replaceChildren();
+    const add = text => {const p=document.createElement('p');p.className='result-note';p.textContent=text;list.append(p);};
+    if (result.error) add(`${result.error.line ? result.error.line+'행 '+result.error.column+'열 · ' : ''}${result.error.message}`);
+    for (const item of result.findings) add(`${item.line}행 ${item.column}열 · ${item.message}`);
+    if (result.syntax==='valid' && !result.findings.length && result.language!=='json') add('지원하는 주의 패턴이 발견되지 않았어요.');
+    if (result.truncated) add('코드가 복잡하거나 결과가 많아 검사가 일부만 표시됐어요.');
+    $('#code-results').hidden=false;
+  } catch (error) { $('#code-error').textContent=error.message || '검사에 실패했어.'; }
+  finally { $('#code-run').disabled=false; }
+});

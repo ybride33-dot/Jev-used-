@@ -10,6 +10,8 @@ const files = {
   '/app.js': ['../web/app.js', 'text/javascript; charset=utf-8'],
   '/wiki.mjs': ['../web/wiki.mjs', 'text/javascript; charset=utf-8'],
   '/brief.mjs': ['../web/brief.mjs', 'text/javascript; charset=utf-8'],
+  '/codecheck.mjs': ['../web/codecheck.mjs', 'text/javascript; charset=utf-8'],
+  '/node_modules/acorn/dist/acorn.mjs': ['../node_modules/acorn/dist/acorn.mjs', 'text/javascript; charset=utf-8'],
   '/style.css': ['../web/style.css', 'text/css; charset=utf-8'],
 };
 const headers = {

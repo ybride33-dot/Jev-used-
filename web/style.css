@@ -5,3 +5,5 @@
 .wiki-label{display:block;color:#b3c3b7;font-size:12px;font-weight:700;margin:14px 0 8px}
 
 .brief-heading{font-size:14px;color:#d1f58e;margin:14px 0 2px}#brief-error{color:#ffbcad;font-size:13px}
+
+#code-input{min-height:180px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}#code-error{color:#ffbcad;font-size:13px}

@@ -20,6 +20,10 @@
     "@typesafe-ai/sdk": "^0.7.0",
     "@x402/evm": "^2.32.0",
     "@x402/fetch": "^2.32.0",
+    "acorn": "8.15.0",
     "viem": "latest"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }
