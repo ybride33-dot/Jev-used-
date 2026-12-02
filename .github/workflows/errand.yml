@@ -90,11 +90,21 @@ jobs:
           set -eu
           npm pack loopshouse@0.7.1 --ignore-scripts --silent >/dev/null
           tar -xzf loopshouse-0.7.1.tgz
-          echo 'Public event:'
-          node package/dist/loops.js events --event agents-open-for-business --type all --when all --format json
-          echo 'Enrollment without credentials:'
-          if node package/dist/loops.js enroll --event agents-open-for-business --format json; then
-            echo 'Enrollment command succeeded; verify receipt before claiming registration.'
-          else
-            echo 'Enrollment command did not succeed.'
-          fi
+          node --input-type=module <<'NODE'
+          import { spawnSync } from 'node:child_process';
+          const cli = 'package/dist/loops.js';
+          const commands = [
+            ['EVENT', ['events', '--event', 'agents-open-for-business', '--type', 'all', '--when', 'all', '--format', 'json']],
+            ['ENROLL', ['enroll', '--event', 'agents-open-for-business', '--format', 'json']],
+          ];
+          for (const [name, args] of commands) {
+            const result = spawnSync(process.execPath, [cli, ...args], {encoding: 'utf8', timeout: 30000});
+            let code = 'UNPARSEABLE';
+            try {
+              const parsed = JSON.parse(result.stdout);
+              code = parsed.code || (result.status === 0 ? 'SUCCESS' : 'FAILED');
+            } catch {}
+            code = String(code).replace(/[^A-Z0-9_]/gi, '_').slice(0, 60);
+            console.log(`::notice::LOOPS_${name}_${code}`);
+          }
+          NODE
