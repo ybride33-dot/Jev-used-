@@ -1,7 +1,7 @@
 {
   "name": "jev-used-agent",
   "version": "0.1.0",
-  "description": "Jev decides, the agent acts: an errand agent for the Celo Agents Open for Business hackathon. Jev (TypeSafe System One) picks the next action, Agent Vault signs in without exposing credentials, and every request is paid over x402 on Celo mainnet within hard spending caps.",
+  "description": "Jev-used: an experimental errand-planning prototype for the Celo Agents Open for Business hackathon; paid requests and ERC-8004 re-registration are disabled pending safety review.",
   "type": "module",
   "license": "MIT",
   "engines": {

@@ -2,7 +2,7 @@
 
 **Celo "Agents Open for Business" hackathon prototype** (Agent Vault + x402 payments + ERC-8004 identity).
 
-> **Safety hold:** Paid requests and workflow-based registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
+> **Safety hold:** Paid requests and both workflow-based and direct ERC-8004 registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
 
 Jev decides, the agent acts:
 
@@ -44,7 +44,7 @@ src/
   ledger.mjs      append-only receipts, daily cap
   agent.mjs       errand loop: decide → act → record
 scripts/
-  register-agent.mjs   one-shot mainnet ERC-8004 registration
+  register-agent.mjs   safety guard: existing agent #10197, no registration
   run-errand.mjs       run one task end-to-end
 test/                  offline unit tests
 .github/workflows/
