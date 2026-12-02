@@ -28,8 +28,6 @@ export async function runErrand(opts) {
     ledgerPath,
     privateKey,
     jevClient = null,
-    vaultClient = null,
-    siteUrl = process.env.VAULT_SITE_URL,
     maxSteps = 6,
     now = () => new Date(),
   } = opts;
@@ -92,28 +90,10 @@ export async function runErrand(opts) {
     }
 
     if (action === ACTIONS.SIGN_IN) {
-      if (!vaultClient) {
-        state.notes.push("sign_in skipped: no Agent Vault connection");
-        state.done.push(ACTIONS.SIGN_IN);
-        state.outcomes.push({ action: ACTIONS.SIGN_IN, status: "skipped", reason: "No Agent Vault connection." });
-        continue;
-      }
-      const { signIn } = await import("./vault.mjs");
-      const result = await signIn(vaultClient, siteUrl);
-      const receipt = {
-        ts: now().toISOString(),
-        action: ACTIONS.SIGN_IN,
-        usd: 0,
-        status: result.ok ? "ok" : "unconfirmed",
-        site: siteUrl,
-        detail: result.detail,
-        source: decision.source,
-      };
-      appendReceipt(ledgerPath, receipt);
-      receipts.push(receipt);
+      // Do not accept or invoke a supplied client while the integration is unverified.
+      state.notes.push("sign_in skipped: Agent Vault integration is disabled pending review");
       state.done.push(ACTIONS.SIGN_IN);
-      state.outcomes.push({ action: ACTIONS.SIGN_IN, status: result.ok ? "completed" : "unconfirmed" });
-      state.notes.push(`sign_in: ${result.detail}`);
+      state.outcomes.push({ action: ACTIONS.SIGN_IN, status: "skipped", reason: "Agent Vault integration is disabled pending security review." });
       continue;
     }
 

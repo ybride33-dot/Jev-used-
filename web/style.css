@@ -3,3 +3,5 @@
 .research{margin-top:20px}.research-intro{font-size:13px;color:#a8b7b1;line-height:1.7}.research-input{width:100%;border:1px solid #46574c;background:#111b18;border-radius:10px;color:#f2f4ed;padding:14px;font:inherit;outline:none}.research-input:focus{border-color:#c4ef7b}.research-input::placeholder{color:#7c8d84}#research-error{color:#ffbcad;font-size:13px}.repo{display:block;padding:15px;background:#111b18;border-radius:10px;color:#eaf4db;text-decoration:none;border:1px solid #314138;overflow-wrap:anywhere}.repo:hover{border-color:#c8f47c}.repo b{font-size:14px;color:#d0f994}.repo p{font-size:12px;line-height:1.6;color:#a6b5aa;margin:8px 0}.repo small{font-size:11px;color:#86988d}
 
 .wiki-label{display:block;color:#b3c3b7;font-size:12px;font-weight:700;margin:14px 0 8px}
+
+.brief-heading{font-size:14px;color:#d1f58e;margin:14px 0 2px}#brief-error{color:#ffbcad;font-size:13px}

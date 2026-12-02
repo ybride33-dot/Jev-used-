@@ -1,6 +1,6 @@
 # Celo Agents Open for Business — preparation, not yet submitted
 
-**Status: not submission-ready.** Do not say the agent has performed a paid search, signed in, booked a website, or completed a real user job. The current preview generates offline plans and can perform a separate, explicitly requested public GitHub repository search for free. Automatic paid requests and workflow-based re-registration are disabled pending spending security work.
+**Status: not submission-ready.** Do not say the agent has performed a paid search, signed in, booked a website, or completed a real user job. The current preview generates offline plans and can perform a separate, explicitly requested public GitHub repository search for free. Automatic paid requests, Agent Vault sign-in, and both workflow-based and direct re-registration are disabled pending security work.
 
 ## What is verifiable
 
@@ -11,6 +11,7 @@
 - The immutable registration transaction's embedded agent description claims working Agent Vault sign-in, x402 payments and hard spending caps. Those claims are not established by the current implementation and are misleading. Do not repeat them in a submission. Correcting the agent URI requires a separate authorized onchain update; none has been performed.
 - No successful x402 transaction or real Agent Vault task has been demonstrated.
 - A live, unauthenticated GitHub search for `celo agent` returned real public repository links (for example, [Celo-HaiTi/celoht-dapp](https://github.com/Celo-HaiTi/celoht-dapp)); this is a free informational demo, not onchain payment or evidence of track qualification.
+- This branch includes a free, explicitly requested source brief combining GitHub and Wikipedia results. It is source collection, not automated verification or AI analysis.
 - This branch includes a phone-friendly offline planner with Standard, Deep Thinking and an Ultra integration prototype. Neither the provider integrations nor increased accuracy have been verified with live API credentials.
 
 ## Loops registration status and next steps

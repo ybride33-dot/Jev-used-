@@ -9,6 +9,7 @@ const files = {
   '/': ['../web/index.html', 'text/html; charset=utf-8'],
   '/app.js': ['../web/app.js', 'text/javascript; charset=utf-8'],
   '/wiki.mjs': ['../web/wiki.mjs', 'text/javascript; charset=utf-8'],
+  '/brief.mjs': ['../web/brief.mjs', 'text/javascript; charset=utf-8'],
   '/style.css': ['../web/style.css', 'text/css; charset=utf-8'],
 };
 const headers = {

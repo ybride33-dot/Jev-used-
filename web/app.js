@@ -1,4 +1,5 @@
 import { searchWikipedia } from './wiki.mjs';
+import { collectBrief } from './brief.mjs';
 const $ = (selector) => document.querySelector(selector);
 for (const button of document.querySelectorAll('[data-example]')) button.addEventListener('click', () => { $('#task').value = button.dataset.example; $('#task').focus(); });
 $('#run').addEventListener('click', async () => {
@@ -68,4 +69,31 @@ $('#wiki-run').addEventListener('click', async () => {
     $('#wiki-results').hidden = false;
   } catch (error) { $('#wiki-error').textContent = error.message || '위키백과 검색에 실패했어.'; }
   finally { $('#wiki-run').disabled = false; }
+});
+
+
+$('#brief-run').addEventListener('click', async () => {
+  const query=$('#brief-query').value.trim(), language=$('#brief-language').value;
+  $('#brief-error').textContent=''; $('#brief-results').hidden=true;
+  if (!query) { $('#brief-error').textContent='조사할 주제를 적어줘!'; return; }
+  $('#brief-run').disabled=true;
+  try {
+    const brief=await collectBrief(query,{language});
+    const list=$('#brief-list'); list.replaceChildren();
+    for (const source of brief.sources) {
+      const heading=document.createElement('h3'); heading.className='brief-heading'; heading.textContent=source.name; list.append(heading);
+      if (source.status === 'failed' || source.items.length === 0) {
+        const note=document.createElement('p'); note.className='result-note'; note.textContent=source.status === 'failed' ? '이 출처는 연결하지 못했어. 나중에 다시 시도해줘.' : '일치하는 결과가 없어요.'; list.append(note); continue;
+      }
+      for (const item of source.items) {
+        const link=document.createElement('a'); link.className='repo'; link.href=item.url; link.target='_blank'; link.rel='noopener noreferrer';
+        const title=document.createElement('b'); title.textContent=item.title+' ↗';
+        const detail=document.createElement('p'); detail.textContent=item.description || '설명이 없어요. 원문을 확인해주세요.';
+        link.append(title,detail); list.append(link);
+      }
+    }
+    $('#brief-meta').textContent=`주제: ${brief.query} · 검색 시각 ${new Date(brief.retrievedAt).toLocaleString()}`;
+    $('#brief-results').hidden=false;
+  } catch (error) { $('#brief-error').textContent=error.message || '조사에 실패했어.'; }
+  finally { $('#brief-run').disabled=false; }
 });

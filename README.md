@@ -2,12 +2,12 @@
 
 **Celo "Agents Open for Business" hackathon prototype** (Agent Vault + x402 payments + ERC-8004 identity).
 
-> **Safety hold:** Paid requests and both workflow-based and direct ERC-8004 registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
+> **Safety hold:** Paid requests, Agent Vault sign-in, and both workflow-based and direct ERC-8004 registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
 
 Jev decides, the agent acts:
 
 1. **Jev** (TypeSafe System One) picks the next action for a real task — sign in, run a paid search, report, or stop.
-2. **Agent Vault** integration is intended to sign into a website using saved credentials; an end-to-end run has not been verified.
+2. **Agent Vault** sign-in is disabled pending a secure implementation and end-to-end verification.
 3. **x402 on Celo mainnet** is planned for paid data requests; payment execution is currently disabled.
 4. **ERC-8004** provides an on-chain identity. Registration transaction includes an ERC-8021 attribution tag.
 
@@ -21,7 +21,7 @@ There is **no enforced daily cap across GitHub Actions runs**. The old ledger is
 - **Deep Thinking:** the plan plus deterministic risk and evidence checks. It does not imply a more powerful model or hidden chain-of-thought.
 - **Ultra (beta):** the same plan plus at most one advisory Jev review and one optional OpenAI review when configured and explicitly opted in. Provider advice never executes tools or overrides policy. Missing keys, invalid output, or provider errors are reported as skipped/failed.
 
-The phone preview plans offline in all modes and never uses model credentials. Its separate, explicitly clicked GitHub research tool performs a free, read-only public repository search and sends the entered search query to GitHub. Wikipedia search is also explicitly clicked; the browser connects directly to Korean or English Wikipedia and sends the query and the browser IP address to Wikimedia. Wikipedia excerpts are attributed via the article links and are subject to the applicable Wikipedia content license. It does not search the wider web or X, sign in, book, or make payments. To call configured external APIs from the CLI or Actions you must separately enable `THINK_API_CONSENT=true` (or check `api_consent` in the workflow). Such calls **may cost money** and send the task text to providers; there is no monetary API spending cap. No external AI calls are made by default; GitHub and Wikipedia are contacted only when their respective search buttons are clicked. Never include passwords or private keys in a task. No claim is made that Ultra accesses every AI or that it is measured to improve accuracy.
+The phone preview plans offline in all modes and never uses model credentials. Its separate, explicitly clicked GitHub research tool performs a free, read-only public repository search and sends the entered search query to GitHub. A combined source brief can search GitHub and Wikipedia together on an explicit click, presenting snippets and links, not AI-generated analysis. Wikipedia search is also explicitly clicked; the browser connects directly to Korean or English Wikipedia and sends the query and the browser IP address to Wikimedia. Wikipedia excerpts are attributed via the article links and are subject to the applicable Wikipedia content license. It does not search the wider web or X, sign in, book, or make payments. To call configured external APIs from the CLI or Actions you must separately enable `THINK_API_CONSENT=true` (or check `api_consent` in the workflow). Such calls **may cost money** and send the task text to providers; there is no monetary API spending cap. No external AI calls are made by default; GitHub and Wikipedia are contacted only when their respective search buttons are clicked. Never include passwords or private keys in a task. No claim is made that Ultra accesses every AI or that it is measured to improve accuracy.
 
 ```bash
 npm ci
@@ -40,7 +40,7 @@ src/
   decisions.mjs   Jev choice questions + deterministic fallback plan
   payments.mjs    paid requests disabled pending safety work
   identity.mjs    ERC-8004 registration file + register() calldata with suffix
-  vault.mjs       Agent Vault local MCP client (sign-in flow)
+  vault.mjs       Agent Vault sign-in disabled pending review
   ledger.mjs      append-only receipts, daily cap
   agent.mjs       errand loop: decide → act → record
 scripts/

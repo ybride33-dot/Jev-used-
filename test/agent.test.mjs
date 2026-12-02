@@ -27,20 +27,17 @@ test("errand without key or vault completes with skips, no crash", async () => {
   assert.equal(readReceipts(p).length, 0); // nothing recorded when nothing spent
 });
 
-test("errand with mock vault records a zero-usd sign_in receipt", async () => {
+test("errand never invokes a supplied vault client while sign-in is disabled", async () => {
   const p = ledger();
-  const vaultClient = {}; // signIn() will be dynamically imported — stub via module? We pass a fake that signIn uses.
-  // Instead of stubbing the real signIn, simulate by checking skip path when vault throws:
-  // connectVault isn't called here; vaultClient truthy triggers real signIn which needs MCP.
-  // So we only assert the skip path for null vault:
+  let calls = 0;
+  const vaultClient = {callTool: () => { calls++; throw new Error("must not call"); }};
   const result = await runErrand({
-    task: "Sign into my site then search X for celo",
-    ledgerPath: p,
-    vaultClient: null,
-    siteUrl: "https://example.com/login",
-    maxSteps: 6,
+    task: "Sign into my site then search X for celo", ledgerPath: p,
+    vaultClient, siteUrl: "https://example.com/login", maxSteps: 6,
   });
-  assert.ok(result.notes.some((n) => n.includes("no Agent Vault connection")));
+  assert.equal(calls, 0);
+  assert.ok(result.outcomes.some(o => o.action === ACTIONS.SIGN_IN && o.status === "skipped"));
+  assert.equal(readReceipts(p).length, 0);
 });
 
 test("agent refuses paid execution with a key even when the ledger is empty", async () => {
