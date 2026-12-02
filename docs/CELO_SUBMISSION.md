@@ -7,6 +7,8 @@
 - Public project: https://github.com/ybride33-dot/Jev-used-
 - ERC-8004 agent ID **10197**, created on Celo mainnet: https://celoscan.io/tx/0x67826a2d461e24ff708bc408d8544e81e279f04a6aeef70dfc591002a0b360a9
 - Agent identity transferred to the replacement wallet: https://celoscan.io/tx/0xbc737da4034308529c81e723e288790ec56e84d08c7121d98fb9a16e60a271d4
+- The registration transaction input ends with an ERC-8021 suffix decoded by `@celo/attribution-tags` as `celo_caa1590c8a1e`, which also matches `codeFromRepo('ybride33-dot/Jev-used-')`. This is evidence of a repo-derived tag in that transaction, **not** evidence that Loops issued or accepted it; verify the organizer's instructions and credit separately.
+- The immutable registration transaction's embedded agent description claims working Agent Vault sign-in, x402 payments and hard spending caps. Those claims are not established by the current implementation and are misleading. Do not repeat them in a submission. Correcting the agent URI requires a separate authorized onchain update; none has been performed.
 - No successful x402 transaction or real Agent Vault task has been demonstrated.
 - A live, unauthenticated GitHub search for `celo agent` returned real public repository links (for example, [Celo-HaiTi/celoht-dapp](https://github.com/Celo-HaiTi/celoht-dapp)); this is a free informational demo, not onchain payment or evidence of track qualification.
 - This branch includes a phone-friendly offline planner with Standard, Deep Thinking and an Ultra integration prototype. Neither the provider integrations nor increased accuracy have been verified with live API credentials.
