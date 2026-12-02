@@ -5,6 +5,10 @@ name: errand
 on:
   workflow_dispatch:
     inputs:
+      loops_probe:
+        description: "Run public Loops CLI diagnostic only"
+        type: boolean
+        default: false
       mode:
         description: "Thinking mode (advisory, no paid x402)"
         type: choice
@@ -28,6 +32,7 @@ permissions:
 
 jobs:
   run:
+    if: ${{ !inputs.loops_probe }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,3 +75,26 @@ jobs:
             receipts/
             agent-id.json
           if-no-files-found: ignore
+
+  loops_probe:
+    if: ${{ inputs.loops_probe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read public event and try enrollment without credentials
+        shell: bash
+        run: |
+          set -eu
+          npm pack loopshouse@0.7.1 --ignore-scripts --silent >/dev/null
+          tar -xzf loopshouse-0.7.1.tgz
+          echo 'Public event:'
+          node package/dist/loops.js events --event agents-open-for-business --type all --when all --format json
+          echo 'Enrollment without credentials:'
+          if node package/dist/loops.js enroll --event agents-open-for-business --format json; then
+            echo 'Enrollment command succeeded; verify receipt before claiming registration.'
+          else
+            echo 'Enrollment command did not succeed.'
+          fi
