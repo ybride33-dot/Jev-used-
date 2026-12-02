@@ -15,6 +15,7 @@
 
 ## Loops registration status and next steps
 
+- The owner reports completing enrollment in the browser. The assistant cannot access that browser session and has not independently verified a confirmation or project submission.
 - An unauthenticated official Loops CLI 0.7.1 check on GitHub Actions successfully looked up the public event, but the actual enrollment command returned `NOT_AUTHENTICATED`. See [diagnostic run](https://github.com/ybride33-dot/Jev-used-/actions/runs/46885166898). The diagnostic did not use account credentials or submit a project.
 - Official enrollment is at https://www.loops.house/agents-open-for-business/enroll. Authentication and a display name are required; optional demographic information must not be invented. The owner's existing GitHub CLI access is not a Loops session.
 - After authenticated participant enrollment, verify its confirmation and inspect the project fields and track requirements before creating a project or making any submission. Use the actual repository URL above; do not claim a track is complete without evidence.
@@ -22,10 +23,10 @@
 
 ## Remaining requirements
 
-1. Enroll the owner and repository on [Loops House](https://www.loops.house/agents-open-for-business), and confirm the project wallet and any organizer-issued attribution instructions. This has not been verified.
+1. Verify the owner-reported [Loops House](https://www.loops.house/agents-open-for-business) enrollment when feasible; confirm whether the repository/project has been submitted, and confirm the project wallet and organizer-issued attribution instructions.
 2. For the desired Agent Vault track, implement and safely demonstrate a real task, website sign-in and required checkout/x402 flow. Capture actual evidence, with the user's permission. No fabricated receipts.
 3. Build and test enforceable spending controls, secure secret handling, and durable reconciliation before connecting a funded signing key.
 4. Record a concise demo and prepare a submission with real proof; submit only after eligibility and track requirements are met.
 5. Organizer states submissions close **7 Dec 2026 09:00 GMT** (18:00 Korea time). Verify the live page before submission.
 
-No submission or enrollment is claimed by this document.
+Enrollment is owner-reported, not independently verified; no project submission is claimed.
