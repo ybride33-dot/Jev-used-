@@ -5,6 +5,10 @@ name: errand
 on:
   workflow_dispatch:
     inputs:
+      connectivity_probe:
+        description: "Read-only Loops connectivity check (no sign-in)"
+        type: boolean
+        default: false
       mode:
         description: "Thinking mode (advisory, no paid x402)"
         type: choice
@@ -28,6 +32,7 @@ permissions:
 
 jobs:
   run:
+    if: ${{ !inputs.connectivity_probe }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,3 +75,26 @@ jobs:
             receipts/
             agent-id.json
           if-no-files-found: ignore
+
+  loops_connectivity:
+    if: ${{ inputs.connectivity_probe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check official public endpoints without authentication
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const sites = [
+            ['EVENT', 'https://www.loops.house/agents-open-for-business'],
+            ['AUTH', 'https://api.loops.house/auth/v1/health'],
+          ];
+          for (const [name, url] of sites) {
+            try {
+              const response = await fetch(url, {redirect: 'manual', signal: AbortSignal.timeout(12000)});
+              console.log(`::notice::LOOPS_${name}_HTTP_${response.status}`);
+            } catch {
+              console.log(`::warning::LOOPS_${name}_NETWORK_ERROR`);
+            }
+          }
+          NODE
