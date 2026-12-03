@@ -116,3 +116,29 @@ $('#code-run').addEventListener('click', async () => {
   } catch (error) { $('#code-error').textContent=error.message || '검사에 실패했어.'; }
   finally { $('#code-run').disabled=false; }
 });
+
+
+let pdfUrl = null;
+$('#pdf-run').addEventListener('click', () => {
+  $('#pdf-error').textContent=''; $('#pdf-result').hidden=true;
+  if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl=null; }
+  const text=$('#pdf-input').value;
+  if (!text.trim()) { $('#pdf-error').textContent='PDF로 만들 글을 입력해줘!'; return; }
+  $('#pdf-run').disabled=true;
+  let worker;
+  try { worker=new Worker('/pdf-worker.js'); }
+  catch { $('#pdf-error').textContent='이 브라우저에서 PDF 변환을 시작하지 못했어.'; $('#pdf-run').disabled=false; return; }
+  const finish=()=>{clearTimeout(timer); worker.terminate(); $('#pdf-run').disabled=false;};
+  const timer=setTimeout(()=>{finish(); $('#pdf-error').textContent='변환 시간이 너무 길어졌어. 글을 줄여 다시 시도해줘.';},60000);
+  worker.onerror=()=>{finish(); $('#pdf-error').textContent='PDF 변환 도구를 불러오지 못했어. 연결을 확인하고 다시 시도해줘.';};
+  worker.onmessage=event=>{
+    finish();
+    if (!event.data?.ok) { $('#pdf-error').textContent=event.data?.error || 'PDF 변환에 실패했어.'; return; }
+    pdfUrl=URL.createObjectURL(new Blob([event.data.bytes],{type:'application/pdf'}));
+    $('#pdf-download').href=pdfUrl;
+    $('#pdf-status').textContent=`PDF ${event.data.pageCount}페이지가 준비됐어. 아래를 눌러 저장해줘.`;
+    $('#pdf-result').hidden=false;
+  };
+  worker.postMessage({text});
+});
+window.addEventListener('pagehide',()=>{if(pdfUrl) URL.revokeObjectURL(pdfUrl);});

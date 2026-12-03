@@ -32,6 +32,10 @@ npm run think -- --mode ultra "Search Celo news"  # offline unless explicitly op
 
 External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or `OPENAI_API_KEY`, optional `OPENAI_MODEL`, and `THINK_API_CONSENT=true`. Never put credentials in the task or commit them. Ultra makes at most two provider requests and disables Jev retries, but provider billing is outside this code's control. Neither provider has been tested with real credentials in this build. The separate GitHub search is unauthenticated and may be rate-limited. If your Node installation does not trust the system CA store, enable the system CA store (for example, `NODE_USE_SYSTEM_CA=1 npm run dev` on a supporting Node version); do not disable TLS verification.
 
+## Text-to-PDF
+
+The browser preview turns pasted text into a PDF locally, with an embedded Noto Sans KR font for Korean and automatic page wrapping. No text is uploaded. The first conversion downloads the PDF libraries and font (about 11 MB). Emoji and unsupported glyphs are reported instead of silently lost. The input is limited to 20,000 characters / 40 pages. Save the output with the browser download link. Font license and attribution are in `web/fonts/OFL.txt` and `web/fonts/NOTICE.md`.
+
 ## Dependency security
 
 The `ws` dependency is overridden to 8.23.1 to address [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The upstream `viem` package pins an older release; WebSocket-based Celo integration with this override has not been tested end-to-end. A clean `npm audit` does not guarantee security.

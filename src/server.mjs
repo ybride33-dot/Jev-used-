@@ -11,6 +11,11 @@ const files = {
   '/wiki.mjs': ['../web/wiki.mjs', 'text/javascript; charset=utf-8'],
   '/brief.mjs': ['../web/brief.mjs', 'text/javascript; charset=utf-8'],
   '/codecheck.mjs': ['../web/codecheck.mjs', 'text/javascript; charset=utf-8'],
+  '/pdf-maker.mjs': ['../web/pdf-maker.mjs', 'text/javascript; charset=utf-8'],
+  '/pdf-worker.js': ['../web/pdf-worker.js', 'text/javascript; charset=utf-8'],
+  '/vendor/pdf-lib.min.js': ['../node_modules/pdf-lib/dist/pdf-lib.min.js', 'text/javascript; charset=utf-8'],
+  '/vendor/fontkit.umd.min.js': ['../node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js', 'text/javascript; charset=utf-8'],
+  '/fonts/NotoSansKR.ttf': ['../web/fonts/NotoSansKR.ttf', 'font/ttf'],
   '/node_modules/acorn/dist/acorn.mjs': ['../node_modules/acorn/dist/acorn.mjs', 'text/javascript; charset=utf-8'],
   '/style.css': ['../web/style.css', 'text/css; charset=utf-8'],
 };
