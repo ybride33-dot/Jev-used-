@@ -36,6 +36,10 @@ External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or 
 
 The browser preview turns pasted text into a PDF locally, with an embedded Noto Sans KR font for Korean and automatic page wrapping. No text is uploaded. The first conversion downloads the PDF libraries and font (about 11 MB). Emoji and unsupported glyphs are reported instead of silently lost. The input is limited to 20,000 characters / 40 pages. Save the output with the browser download link. Font license and attribution are in `web/fonts/OFL.txt` and `web/fonts/NOTICE.md`.
 
+## JavaScript quality check
+
+Run `npm run check` to syntax-check every first-party `.js` / `.mjs` file in `src/`, `web/`, `test/`, and `scripts/` without executing it. `npm run verify` runs that gate and the full test suite; CI uses the same command. The browser code checker also reports JavaScript complexity, long functions, nested loops, sequential `await` in loops, loose equality, and a few security/style patterns. These are heuristic review hints, not proof of correctness or a complete security audit.
+
 ## Dependency security
 
 The `ws` dependency is overridden to 8.23.1 to address [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The upstream `viem` package pins an older release; WebSocket-based Celo integration with this override has not been tested end-to-end. A clean `npm audit` does not guarantee security.

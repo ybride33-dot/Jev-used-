@@ -12,7 +12,9 @@
     "agent": "node scripts/run-errand.mjs",
     "register": "node scripts/register-agent.mjs",
     "think": "node scripts/think.mjs",
-    "dev": "node src/server.mjs"
+    "dev": "node src/server.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "verify": "npm run check && npm test"
   },
   "dependencies": {
     "@celo/attribution-tags": "latest",

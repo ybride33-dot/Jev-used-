@@ -109,6 +109,7 @@ $('#code-run').addEventListener('click', async () => {
     const list=$('#code-list'); list.replaceChildren();
     const add = text => {const p=document.createElement('p');p.className='result-note';p.textContent=text;list.append(p);};
     if (result.error) add(`${result.error.line ? result.error.line+'행 '+result.error.column+'열 · ' : ''}${result.error.message}`);
+    if (result.metrics) add(`함수 ${result.metrics.functions}개 · 최대 복잡도 ${result.metrics.maximumComplexity} · 반복문 ${result.metrics.loops}개`);
     for (const item of result.findings) add(`${item.line}행 ${item.column}열 · ${item.message}`);
     if (result.syntax==='valid' && !result.findings.length && result.language!=='json') add('지원하는 주의 패턴이 발견되지 않았어요.');
     if (result.truncated) add('코드가 복잡하거나 결과가 많아 검사가 일부만 표시됐어요.');

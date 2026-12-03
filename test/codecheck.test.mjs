@@ -23,6 +23,20 @@ test('detects explicit risky patterns but not code inside strings or comments', 
   assert.equal(result.findings[0].line,3);
 });
 
+test('reports measurable complexity, nested loops, sequential awaits, and code style hotspots', () => {
+  const source = `async function process(items) {\n  var total = 0;\n  for (const item of items) {\n    if (item && item.ok) {\n      await save(item);\n      for (const child of item.children) total += child.value;\n    }\n  }\n  return total == 0 ? null : total;\n}`;
+  const result=checkCode(source);
+  assert.equal(result.syntax,'valid');
+  assert.equal(result.metrics.functions,1);
+  assert.equal(result.metrics.loops,2);
+  assert.equal(result.metrics.maximumComplexity,6);
+  for(const rule of ['var-declaration','nested-loop','await-in-loop','loose-equality']) assert.ok(result.findings.some(f=>f.rule===rule),`expected ${rule}`);
+  const branches=Array.from({length:12},(_,i)=>`if (x === ${i}) { x++; }`).join('\n');
+  const complex=checkCode(`function tangled(x) { ${branches} return x; }`);
+  assert.ok(complex.metrics.maximumComplexity>10);
+  assert.ok(complex.findings.some(f=>f.rule==='complex-function'));
+});
+
 test('limits input and reports unsupported formats', () => {
   assert.throws(()=>checkCode(''), /입력/);
   assert.throws(()=>checkCode('x'.repeat(30001)), /30,000/);
