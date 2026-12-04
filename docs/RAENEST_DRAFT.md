@@ -1,6 +1,6 @@
 # Raenest × Superteam — written-track draft
 
-**Draft only. Not a submission.** The writer has not verified a Raenest account, product use, eligibility, referral link or publication. Replace bracketed material only with the owner's real information and genuine evidence. Do not invent screenshots, testimonials, signups or referrals. Verify current terms and regional availability before publishing.
+**Draft only; not submitted.** I checked the live Superteam Earn listing on 2026-11-30: it displayed **Submissions Open**, a **$13,000 USDC** pool, five judged prizes totalling $6,400, and 20 additional $330 awards selected randomly from eligible participants. All awards are subject to eligibility and qualifying-activity verification; none is guaranteed. The listing's countdown is dynamic, so recheck it immediately before applying. The owner has not provided an authenticated Raenest/Superteam session, personal referral link, Raenest usage evidence, or permission/details for public social posts. Do not create accounts using guessed identity, invent usage, referrals, screenshots, or publish under the owner's name. This draft is only a starting point, not a qualifying entry.
 
 ## A practical guide to stablecoins for work across borders
 
@@ -42,7 +42,7 @@ Sources: [Raenest bounty brief](https://superteam.fun/earn/listing/the-raenest-g
 
 ## Submission checklist and blockers
 
-- Choose only the written track; sign up with `community` as the brief directs. Obtain a genuine personal referral link and Raenest tag.
-- The listing requires genuine product usage evidence: a screenshot or a truthful note describing features actually explored. It also requires an article, X distribution, public visibility, tags and the owner's own referral link.
-- The organizer's campaign announcement also says joining the Raenest WhatsApp community is required. Verify whether this is possible with the owner's **no-app-install** constraint; do not create accounts or join communities without consent.
-- Publication and submission require the owner's accounts and approval. They have not been performed. The listing deadline is Dec 13, 2026; verify the current deadline and exact platform requirements on the live listing.
+- Written track deliverables: an article on Medium, Substack, or Reddit; an X distribution thread; LinkedIn is optional. The listing asks for signup with code `community`, an account-specific referral link, at least one genuine usage proof (screenshot or a truthful note), public access during review, `#StablecoinsonRaenest` and `#RaenestBounty`, a tag for `@RaenestApp` and the participant's actual Superteam region.
+- The listing encourages product walkthroughs/screenshots and rewards quality plus verified referrals/activation. Do not make a deposit or transaction for contest purposes without the owner's explicit authorization and a verified no-cost route. Do not fabricate use or use self-referrals.
+- The listing links to the Raenest Community channel; the campaign announcement may have additional participation requirements. Verify these against the live terms, including whether joining requires an app, before participating. The owner has a no-app-install constraint.
+- Article, X post, and Superteam submission have not been published or made. The live listing showed a dynamic countdown when checked; use the official page for the current deadline.
