@@ -25,6 +25,7 @@
     "@x402/fetch": "^2.32.0",
     "acorn": "8.15.0",
     "pdf-lib": "1.17.1",
+    "prettier": "3.10.2",
     "viem": "latest"
   },
   "overrides": {

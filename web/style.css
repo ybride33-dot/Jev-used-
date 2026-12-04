@@ -9,3 +9,5 @@
 #code-input{min-height:180px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}#code-error{color:#ffbcad;font-size:13px}
 
 #pdf-input{min-height:180px}#pdf-error{color:#ffbcad;font-size:13px}#pdf-download{color:#d0f994;font-weight:700}
+
+#format-input,#format-output{min-height:220px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}.format-actions{display:flex;gap:10px;margin:12px 0}.format-actions button{flex:1;min-height:44px}.secondary{border:1px solid #35444a;border-radius:12px;background:#1a2428;color:#eef7ec;font:inherit;padding:10px}

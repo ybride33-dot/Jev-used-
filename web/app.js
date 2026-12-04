@@ -143,3 +143,31 @@ $('#pdf-run').addEventListener('click', () => {
   worker.postMessage({text});
 });
 window.addEventListener('pagehide',()=>{if(pdfUrl) URL.revokeObjectURL(pdfUrl);});
+
+
+let formattedCode = '';
+$('#format-run').addEventListener('click',()=>{
+  $('#format-error').textContent=''; $('#format-result').hidden=true; $('#format-run').disabled=true;
+  const source=$('#format-input').value, language=$('#format-language').value;
+  let worker;
+  try {worker=new Worker('/code-worker.mjs',{type:'module'});}
+  catch {$('#format-error').textContent='이 브라우저에서 코드 정리를 시작하지 못했어.';$('#format-run').disabled=false;return;}
+  const finish=()=>{clearTimeout(timer);worker.terminate();$('#format-run').disabled=false;};
+  const timer=setTimeout(()=>{finish();$('#format-error').textContent='정리 시간이 너무 길어. 코드를 줄여 다시 시도해줘.';},30000);
+  worker.onerror=()=>{finish();$('#format-error').textContent='정리 모듈을 불러오지 못했어. 연결 상태를 확인해줘.';};
+  worker.onmessage=event=>{
+    finish();
+    if(!event.data?.ok){$('#format-error').textContent=event.data?.error||'정리에 실패했어.';return;}
+    formattedCode=event.data.formatted;$('#format-output').value=formattedCode;
+    $('#format-status').textContent=formattedCode===source?'이미 정돈된 코드야.':'정리가 끝났어. 동작이 달라지지 않았는지 확인하고 테스트한 뒤 적용해줘.';
+    $('#format-result').hidden=false;
+  };
+  worker.postMessage({source,language});
+});
+$('#format-copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(formattedCode);$('#format-status').textContent='정리된 코드를 복사했어. 적용 전에 diff와 테스트를 확인해줘.';}
+  catch{$('#format-error').textContent='복사 권한이 없어. 결과 칸을 길게 눌러 직접 복사해줘.';}
+});
+$('#format-apply').addEventListener('click',()=>{
+  $('#format-input').value=formattedCode;$('#format-status').textContent='정리 결과를 입력란에 반영했어. 저장 전 diff와 테스트를 꼭 확인해줘.';
+});

@@ -36,6 +36,10 @@ External API configuration, if separately authorized: `TYPESAFE_API_KEY` and/or 
 
 The browser preview turns pasted text into a PDF locally, with an embedded Noto Sans KR font for Korean and automatic page wrapping. No text is uploaded. The first conversion downloads the PDF libraries and font (about 11 MB). Emoji and unsupported glyphs are reported instead of silently lost. The input is limited to 20,000 characters / 40 pages. Save the output with the browser download link. Font license and attribution are in `web/fonts/OFL.txt` and `web/fonts/NOTICE.md`.
 
+## Browser code formatter
+
+The preview also provides a local Prettier formatter for JavaScript/JSX, TypeScript/TSX, JSON, HTML, CSS, and Markdown. Formatting runs in a module worker; source is not uploaded or executed. Users can copy or apply its output. Formatting is not a logic-preserving guarantee—review the result and run tests before using it. Formatter modules are fetched from this app on first use (~2 MB).
+
 ## JavaScript quality check
 
 Run `npm run check` to syntax-check every first-party `.js` / `.mjs` file in `src/`, `web/`, `test/`, and `scripts/` without executing it. `npm run verify` runs that gate and the full test suite; CI uses the same command. The browser code checker also reports JavaScript complexity, long functions, nested loops, sequential `await` in loops, loose equality, and a few security/style patterns. These are heuristic review hints, not proof of correctness or a complete security audit.
