@@ -1,15 +1,10 @@
-# Jev-used — an errand agent for Celo mainnet
+# Jev-used — phone-first research and coding utility
 
-**Celo "Agents Open for Business" hackathon prototype** (Agent Vault + x402 payments + ERC-8004 identity).
+A free, mobile-friendly prototype with explicit-click GitHub/Wikipedia research, a local JavaScript/JSON checker, local multi-language formatter, and Korean text-to-PDF export. The separate planner is an offline prototype; it does not carry out errands.
 
-> **Safety hold:** Paid requests, Agent Vault sign-in, and both workflow-based and direct ERC-8004 registration are disabled on this branch. Do not add a wallet private key to GitHub Actions yet. The prior daily budget implementation is not safe across runs; this prototype is not ready for funded automated payments.
+> **Hackathon disclosure:** ERC-8004 agent ID 10197 exists on Celo mainnet, but this repo has not demonstrated a real user job, Agent Vault sign-in, a successful x402 payment, or an accepted organizer-issued attribution tag. Paid requests and Vault sign-in are disabled. The previous agent registration metadata overstates capabilities and requires an authorized onchain correction. This is not a qualifying claim for any track without the missing evidence.
 
-Jev decides, the agent acts:
-
-1. **Jev** (TypeSafe System One) picks the next action for a real task — sign in, run a paid search, report, or stop.
-2. **Agent Vault** sign-in is disabled pending a secure implementation and end-to-end verification.
-3. **x402 on Celo mainnet** is planned for paid data requests; payment execution is currently disabled.
-4. **ERC-8004** provides an on-chain identity. Registration transaction includes an ERC-8021 attribution tag.
+The preview's browser tools run locally except when the user explicitly starts a search: GitHub search sends the query to GitHub; Wikipedia search sends it and the browser IP to Wikipedia. The formatter, static checker, and PDF generator do not upload or execute pasted content. See their per-tool privacy notices in the UI.
 
 ## Payment security status
 
@@ -81,6 +76,10 @@ node scripts/run-errand.mjs "Search X for posts about celo agents" # dry run: se
 ```
 
 **From a phone:** use GitHub → **Actions → errand → Run workflow**. The current branch runs without the wallet secret; it cannot make paid searches. The default branch must be updated separately before relying on these protections.
+
+## Hackathon submission status
+
+The current prototype submission copy and evidence checklist are in [docs/CELO_PROJECT_DRAFT.md](docs/CELO_PROJECT_DRAFT.md). It has **not** been submitted to Loops. The owner reports participant enrollment, but the agent cannot access the authenticated Loops account. The draft makes no unsupported track claims; project submission, real user job evidence, accepted attribution, x402, and Agent Vault remain unverified.
 
 ## Evidence
 
